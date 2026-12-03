@@ -57,7 +57,7 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 20:50</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 21:31</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
@@ -403,6 +403,9 @@
               <button id="playClipBtn" class="px-5 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm flex items-center gap-2 shadow-lg">
                 <i data-lucide="play" class="w-4 h-4 fill-current"></i>
                 <span id="playClipLabel">播放片段 (<span id="clipSecondsLeft">15</span>s)</span>
+              </button>
+              <button id="extendClipBtn" class="px-4 py-2.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-colors">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-cyan-400"></i> 多聽 5 秒
               </button>
             </div>
           </div>
@@ -1154,6 +1157,11 @@
       } else if (msg.type === "PLAY_SYNC" && msg.roundIndex === state.currentIndex && state.roundPhase === "guessing") {
         state.clipSecondsLeft = msg.secondsLeft || state.clipLength;
         startLocalClipPlayback(false);
+      } else if (msg.type === "EXTEND_SYNC" && msg.roundIndex === state.currentIndex && state.roundPhase === "guessing") {
+        state.clipSecondsLeft = msg.secondsLeft;
+        const el = document.getElementById("clipSecondsLeft");
+        if (el) el.textContent = state.clipSecondsLeft;
+        showToast("房主已延長 +5 秒試聽時間", "info");
       } else if (msg.type === "PAUSE_SYNC" && msg.roundIndex === state.currentIndex && state.roundPhase === "guessing") {
         state.clipSecondsLeft = msg.secondsLeft ?? state.clipSecondsLeft;
         pauseLocalClipPlayback(false);
@@ -1916,6 +1924,23 @@
         } else {
           window.startLocalClipPlayback(true);
         }
+      });
+
+      document.getElementById("extendClipBtn").addEventListener("click", () => {
+        if (state.roundPhase !== "guessing") return;
+        state.clipSecondsLeft = Math.max(0, state.clipSecondsLeft) + 5;
+        const el = document.getElementById("clipSecondsLeft");
+        if (el) {
+          el.textContent = state.clipSecondsLeft;
+        } else {
+          document.getElementById("playClipLabel").innerHTML = `${state.isPlaying ? "暫停" : "繼續播放"} (<span id="clipSecondsLeft">${state.clipSecondsLeft}</span>s)`;
+        }
+        if (!state.isPlaying) {
+          window.startLocalClipPlayback(true);
+        } else if (state.role === "host") {
+          broadcastToGuests({ type: "EXTEND_SYNC", roundIndex: state.currentIndex, secondsLeft: state.clipSecondsLeft });
+        }
+        showToast("已加長 5 秒試聽時間！", "info");
       });
 
       document.getElementById("hostRevealEarlyBtn").addEventListener("click", revealHostRound);
