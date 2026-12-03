@@ -22,14 +22,19 @@
       font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
       background-color: #070B14;
       color: #F8FAFC;
-      touch-action: manipulation;
-      overscroll-behavior-y: none;
+      touch-action: pan-y manipulation;
       -webkit-text-size-adjust: 100%;
-      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
     }
-    button, a, input, select, textarea {
-      touch-action: manipulation;
+    body {
+      overflow-x: clip;
+    }
+    * {
+      touch-action: pan-y manipulation;
       -webkit-tap-highlight-color: transparent;
+    }
+    input[type="range"] {
+      touch-action: pan-x;
     }
     @media (max-width: 768px) {
       input, textarea, select {
@@ -70,7 +75,7 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 23:08</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 23:18</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
@@ -2173,6 +2178,18 @@
 
 
       window.addEventListener("pagehide", stopAllMedia);
+      // Lock iOS Safari pinch-zoom & double-tap zoom across all screens
+      ["gesturestart", "gesturechange", "gestureend"].forEach(evt => {
+        document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+      });
+      let lastTouchEnd = 0;
+      document.addEventListener("touchend", (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300 && !["INPUT", "TEXTAREA", "SELECT"].includes(e.target?.tagName)) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
       lucide.createIcons();
     });
 
