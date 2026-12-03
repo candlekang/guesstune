@@ -57,7 +57,7 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 21:36</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 22:05</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
@@ -744,6 +744,28 @@
       </div>
     </section>
   </main>
+
+  <!-- MODAL: Mobile-Friendly PNG Result Preview -->
+  <div id="apprecImgModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-2xl rounded-2xl p-4 sm:p-5 space-y-3 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-white">📸 完整戰績圖片已生成</h3>
+          <p class="text-[11px] text-amber-300 mt-0.5">手機請「長按下方圖片」→ 儲存影像／加入照片；電腦可點下方下載</p>
+        </div>
+        <button id="closeApprecImgModalBtn" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto rounded-xl border border-white/10 bg-slate-950 p-2">
+        <img id="apprecPreviewImg" src="" alt="歌曲鑑賞戰績圖" class="w-full h-auto rounded-lg" />
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-1">
+        <button id="apprecShareImgBtn" class="hidden px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs">分享 / 存到手機</button>
+        <a id="apprecDirectDownloadImg" href="#" download="song_appreciation.png" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">下載 PNG 圖片</a>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: Same-Day Dedup History -->
   <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2615,14 +2637,27 @@
         y += 40;
       });
 
-      const url = canvas.toDataURL("image/png");
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `song_appreciation_${state.activeDate}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      showToast("已匯出完整戰績圖片 (PNG)！", "success");
+      const dataUrl = canvas.toDataURL("image/png");
+      document.getElementById("apprecPreviewImg").src = dataUrl;
+      const dlLink = document.getElementById("apprecDirectDownloadImg");
+      dlLink.href = dataUrl;
+      dlLink.download = `song_appreciation_${state.activeDate}.png`;
+
+      const shareBtn = document.getElementById("apprecShareImgBtn");
+      canvas.toBlob((blob) => {
+        if (blob && navigator.canShare) {
+          const file = new File([blob], `song_appreciation_${state.activeDate}.png`, { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) {
+            shareBtn.classList.remove("hidden");
+            shareBtn.onclick = () => navigator.share({ files: [file], title: "歌曲鑑賞大賽戰績" }).catch(() => {});
+          } else {
+            shareBtn.classList.add("hidden");
+          }
+        }
+      }, "image/png");
+
+      document.getElementById("apprecImgModal").classList.remove("hidden");
+      showToast("戰績圖片已生成！手機可長按圖片儲存", "success");
     }
 
     // Wire Appreciation Events
@@ -2780,16 +2815,37 @@
         }
       });
 
-      document.getElementById("apprecExportCsvBtn").addEventListener("click", () => {
+      document.getElementById("closeApprecImgModalBtn").addEventListener("click", () => {
+        document.getElementById("apprecImgModal").classList.add("hidden");
+      });
+
+      document.getElementById("apprecExportCsvBtn").addEventListener("click", async () => {
         const header = ["主題", "歌名", "推薦者", "聽過人數", "扣分", "淨總分"].join(",");
-        const rows = apprec.tracks.map(t => `"${t.themeName}","${t.title}","${t.ownerName}",${t.heardCount || 0},-${t.penalty || 0},${t.netScore || 0}`);
-        const blob = new Blob(["\uFEFF" + [header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+        const rows = apprec.tracks.map(t => `"${(t.themeName || "").replace(/"/g, '""')}","${(t.title || "").replace(/"/g, '""')}","${(t.ownerName || "").replace(/"/g, '""')}",${t.heardCount || 0},-${t.penalty || 0},${t.netScore || 0}`);
+        const csvContent = "\uFEFF" + [header, ...rows].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+
+        // Try native Mobile Share Sheet first (iOS/Android)
+        try {
+          const file = new File([blob], `song_appreciation_${state.activeDate}.csv`, { type: "text/csv" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: "歌曲鑑賞評分表" });
+            showToast("已開啟手機儲存／分享選單！", "success");
+            return;
+          }
+        } catch (e) {}
+
+        // Fallback: copy tab-separated table for Google Sheets + trigger desktop download
+        const tsv = [["主題", "歌名", "推薦者", "聽過人數", "扣分", "淨總分"].join("\t"), ...apprec.tracks.map(t => [t.themeName, t.title, t.ownerName, t.heardCount || 0, -(t.penalty || 0), t.netScore || 0].join("\t"))].join("\n");
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(tsv).catch(() => {});
+        }
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url; a.download = "song_appreciation_results.csv";
+        a.href = url; a.download = `song_appreciation_${state.activeDate}.csv`;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast("已匯出 CSV 評分表！", "success");
+        showToast("已下載 CSV（並已複製表格文字，可直接貼進 Google 試算表）！", "success");
       });
       document.getElementById("apprecBackHubBtn").addEventListener("click", () => switchView("apprecHubView"));
     });
