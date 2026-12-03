@@ -51,7 +51,7 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 20:31</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 20:36</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
@@ -620,6 +620,9 @@
         </div>
       </div>
 
+      <!-- Rating + Live Chat Grid (Side-by-side on desktop, stacked on mobile) -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 items-start">
+        <div class="lg:col-span-3 space-y-5">
       <!-- My Rating Form -->
       <div id="apprecMyRatingCard" class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between">
@@ -661,6 +664,35 @@
         </div>
         <div id="apprecRevealDetails" class="space-y-1.5 text-xs"></div>
         <button id="apprecNextTrackBtn" class="hidden w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm">下一首鑑賞 →</button>
+      </div>
+        </div>
+
+        <!-- Live Appreciation Chat Room -->
+        <div class="lg:col-span-2 glass-card rounded-2xl p-4 flex flex-col h-[420px] border border-cyan-500/25">
+          <div class="flex items-center justify-between pb-2.5 border-b border-white/10">
+            <span class="text-xs font-extrabold text-cyan-300 flex items-center gap-1.5">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> 鑑賞即時聊天室
+            </span>
+            <span class="text-[10px] text-slate-400">全房即時同步</span>
+          </div>
+
+          <div id="apprecChatMessages" class="flex-1 overflow-y-auto py-3 space-y-2 text-xs pr-1">
+            <div class="text-slate-500 text-center py-4">開始聽歌了，快來聊聊這首歌吧！</div>
+          </div>
+
+          <!-- Quick Reactions -->
+          <div class="flex flex-wrap gap-1 py-2 border-t border-white/10">
+            <button type="button" class="apprec-quick-chat px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-msg="🔥 這首超頂！">🔥 超頂</button>
+            <button type="button" class="apprec-quick-chat px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-msg="😭 聽到想哭">😭 哭了</button>
+            <button type="button" class="apprec-quick-chat px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-msg="😂 笑死這誰選的">😂 笑死</button>
+            <button type="button" class="apprec-quick-chat px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-msg="👏 副歌太神了">👏 好聽</button>
+          </div>
+
+          <form id="apprecChatForm" class="flex gap-1.5 pt-1">
+            <input id="apprecChatInput" type="text" maxlength="100" placeholder="輸入聊天訊息..." class="flex-1 bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs shrink-0">送出</button>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -2016,6 +2048,9 @@
           });
         } else if (msg.type === "AP_SUBMIT_SONGS") {
           handleApprecSubmission(msg.playerId, msg.playerName, msg.items);
+        } else if (msg.type === "AP_CHAT") {
+          appendApprecChat(msg.sender, msg.text, msg.time, msg.senderId === apprec.myId);
+          apprecPublish("guests", msg);
         } else if (msg.type === "AP_RATE" && apprec.phase === "rating") {
           handleApprecRating(msg.playerId, msg.trackIdx, msg.score, msg.heard, msg.comment);
         }
@@ -2076,6 +2111,8 @@
           document.getElementById("apprecRatingProgressPill").textContent = `已評分 ${msg.done} / ${msg.total} 人`;
         } else if (msg.type === "AP_REVEAL_TRACK") {
           showApprecTrackReveal(msg.track);
+        } else if (msg.type === "AP_CHAT") {
+          appendApprecChat(msg.sender, msg.text, msg.time, msg.senderId === apprec.myId);
         } else if (msg.type === "AP_FINISH") {
           showApprecFinalResults(msg.players, msg.tracks);
         }
@@ -2531,6 +2568,44 @@
         }
       });
       document.getElementById("apprecExportImgBtn").addEventListener("click", exportApprecSummaryImage);
+
+      function appendApprecChat(sender, text, timeStr, isMe) {
+        const box = document.getElementById("apprecChatMessages");
+        if (!box) return;
+        if (box.querySelector(".text-slate-500.text-center")) box.innerHTML = "";
+        const row = document.createElement("div");
+        row.className = `flex flex-col ${isMe ? "items-end" : "items-start"}`;
+        row.innerHTML = `
+          <span class="text-[10px] text-slate-400 mb-0.5">${escapeHtml(sender)} · ${escapeHtml(timeStr || "")}</span>
+          <div class="px-3 py-1.5 rounded-2xl max-w-[85%] break-words ${isMe ? "bg-cyan-500/25 border border-cyan-500/40 text-cyan-100" : "bg-slate-800/90 border border-white/10 text-slate-100"}">${escapeHtml(text)}</div>
+        `;
+        box.appendChild(row);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function sendApprecChatMessage(rawText) {
+        const text = (rawText || "").trim();
+        if (!text) return;
+        const timeStr = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+        const msg = { type: "AP_CHAT", senderId: apprec.myId, sender: apprec.myName, text, time: timeStr };
+        if (apprec.role === "host") {
+          appendApprecChat(apprec.myName, text, timeStr, true);
+          apprecPublish("guests", msg);
+        } else {
+          apprecPublish("host", msg);
+        }
+      }
+
+      document.getElementById("apprecChatForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("apprecChatInput");
+        sendApprecChatMessage(inp.value);
+        inp.value = "";
+      });
+
+      document.querySelectorAll(".apprec-quick-chat").forEach(btn => {
+        btn.addEventListener("click", () => sendApprecChatMessage(btn.dataset.msg));
+      });
 
       document.getElementById("apprecCreateRoomBtn").addEventListener("click", apprecCreateRoom);
       document.getElementById("apprecJoinRoomBtn").addEventListener("click", apprecJoinRoom);
