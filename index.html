@@ -57,7 +57,7 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 21:31</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 21:36</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
@@ -265,6 +265,21 @@
             <div class="flex gap-2">
               <span id="aiMatchedBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-200">可用 0 首</span>
               <span id="aiFilteredBadge" class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">今日已過濾 0 首</span>
+            </div>
+          </div>
+
+          <!-- YouTube Data API v3 Key Drawer -->
+          <div class="rounded-xl bg-slate-900/60 border border-white/10 p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="ytApiStatusText" class="text-[11px] text-slate-400">目前使用內建 38 首曲庫 · 綁定 YouTube API Key 可升級全網即時搜歌</span>
+              <button id="toggleYtApiBoxBtn" type="button" class="text-[11px] font-bold text-cyan-300 hover:underline">🔑 設定 YouTube API Key</button>
+            </div>
+            <div id="ytApiKeyBox" class="hidden flex flex-col sm:flex-row gap-2 pt-1">
+              <input id="ytApiKeyInput" type="password" placeholder="貼上 AIzaSy... 開頭的 YouTube Data API v3 Key" class="flex-1 bg-slate-950 border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-cyan-400" />
+              <div class="flex gap-1.5 shrink-0">
+                <button id="saveYtApiKeyBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs">儲存啟用</button>
+                <button id="clearYtApiKeyBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 font-bold text-xs">清除</button>
+              </div>
             </div>
           </div>
         </div>
@@ -791,7 +806,7 @@
     ];
 
     const STORAGE_KEY = "guesstune_online_history_v1";
-    const PEER_PREFIX = "guesstune-room-v1-";
+    const API_KEY_STORAGE = "guesstune_yt_api_key_v1";
 
     function getLocalDateString(offsetDays = 0) {
       const d = new Date();
@@ -816,6 +831,7 @@
       aiMatchedPool: [],
       aiFilteredOutCount: 0,
       ytCustomPool: [],
+      ytApiKey: "",
       muted: false,
       gameQueue: [],
       currentIndex: 0,
@@ -837,6 +853,22 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) state.playedHistory = JSON.parse(raw) || {};
       } catch (e) {}
+      try {
+        const k = localStorage.getItem(API_KEY_STORAGE);
+        if (k) state.ytApiKey = k;
+      } catch (e) {}
+    }
+
+    function updateYtApiStatusUI() {
+      const el = document.getElementById("ytApiStatusText");
+      if (!el) return;
+      if (state.ytApiKey) {
+        el.textContent = "✓ 已啟用全網 YouTube 即時搜歌模式（YouTube Data API v3）";
+        el.className = "text-[11px] text-emerald-300 font-semibold";
+      } else {
+        el.textContent = "目前使用內建 38 首曲庫 · 綁定 YouTube API Key 可升級全網即時搜歌";
+        el.className = "text-[11px] text-slate-400";
+      }
     }
 
     function saveHistory() {
@@ -1226,10 +1258,45 @@
     // =========================================================
     // AI SEARCH & YOUTUBE URL PARSER
     // =========================================================
-    function runAiSmartSearch(kwRaw) {
+    async function runAiSmartSearch(kwRaw) {
       const kw = (kwRaw || "").trim() || "全部隨機";
       state.aiKeyword = kw;
       const playedIds = getTodayPlayedIds();
+
+      if (state.ytApiKey) {
+        try {
+          document.getElementById("aiReasoningText").textContent = `正在透過 YouTube 即時搜尋「${kw}」...`;
+          const queryTerm = (kw.includes("全部") || kw.includes("隨機")) ? "熱門流行歌曲 Official MV" : `${kw} Official MV`;
+          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&videoEmbeddable=true&maxResults=35&q=${encodeURIComponent(queryTerm)}&key=${encodeURIComponent(state.ytApiKey)}`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            const decodeEnt = s => String(s || "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+            const liveSongs = (data.items || []).map(item => ({
+              videoId: item.id.videoId,
+              title: decodeEnt(item.snippet.title),
+              artist: decodeEnt(item.snippet.channelTitle),
+              year: new Date(item.snippet.publishedAt).getFullYear(),
+              lang: "YouTube",
+              tags: [kw],
+              durationSec: 210
+            }));
+            const available = liveSongs.filter(s => !playedIds.has(s.videoId));
+            state.aiMatchedPool = available;
+            state.aiFilteredOutCount = liveSongs.length - available.length;
+            document.getElementById("aiReasoningText").textContent = `YouTube 全網即時搜尋「${kw}」完成（抓回 ${liveSongs.length} 首）`;
+            document.getElementById("aiMatchedBadge").textContent = `可用 ${available.length} 首`;
+            document.getElementById("aiFilteredBadge").textContent = `今日已過濾 ${state.aiFilteredOutCount} 首`;
+            document.getElementById("startGameBtn").disabled = available.length === 0 && state.sourceMode === "ai";
+            return;
+          } else {
+            const errData = await res.json().catch(() => ({}));
+            showToast(`YouTube API 錯誤：${errData?.error?.message || res.status}，暫用內建曲庫`, "warn");
+          }
+        } catch (e) {
+          showToast("YouTube API 連線失敗，已切換為內建曲庫", "warn");
+        }
+      }
       // Split across spaces, punctuation, AND boundaries between CJK, Latin letters, and digits (e.g. "華語2010" -> ["華語", "2010"])
       const tokens = kw.toLowerCase()
         .replace(/([\u4e00-\u9fff])([a-z0-9])/gi, "$1 $2")
@@ -1706,6 +1773,27 @@
     window.addEventListener("DOMContentLoaded", () => {
       loadPersisted();
       updateHeaderDateUI();
+      updateYtApiStatusUI();
+      document.getElementById("ytApiKeyInput").value = state.ytApiKey || "";
+      document.getElementById("toggleYtApiBoxBtn").addEventListener("click", () => {
+        document.getElementById("ytApiKeyBox").classList.toggle("hidden");
+      });
+      document.getElementById("saveYtApiKeyBtn").addEventListener("click", () => {
+        state.ytApiKey = document.getElementById("ytApiKeyInput").value.trim();
+        try { localStorage.setItem(API_KEY_STORAGE, state.ytApiKey); } catch (e) {}
+        updateYtApiStatusUI();
+        document.getElementById("ytApiKeyBox").classList.add("hidden");
+        showToast(state.ytApiKey ? "已啟用 YouTube 全網即時搜歌！" : "已切換為內建曲庫", "success");
+        runAiSmartSearch(document.getElementById("aiKeywordInput").value);
+      });
+      document.getElementById("clearYtApiKeyBtn").addEventListener("click", () => {
+        state.ytApiKey = "";
+        document.getElementById("ytApiKeyInput").value = "";
+        try { localStorage.removeItem(API_KEY_STORAGE); } catch (e) {}
+        updateYtApiStatusUI();
+        showToast("已清除 YouTube API Key", "info");
+        runAiSmartSearch(document.getElementById("aiKeywordInput").value);
+      });
 
 
 
