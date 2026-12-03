@@ -57,7 +57,7 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 22:05</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 22:55</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
@@ -194,6 +194,14 @@
 
     <!-- VIEW 2: HOST ROOM LOBBY & SONG SETUP (also used for Solo setup) -->
     <section id="hostLobbyView" class="hidden space-y-5">
+      <!-- Solo / Party Mode Title Banner -->
+      <div id="localModeBanner" class="hidden glass-card rounded-2xl p-4 border border-white/15 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="localModeBadge" class="px-3 py-1 rounded-full bg-slate-800 text-xs font-extrabold text-white">🎧 單人快速練習</span>
+          <span id="localModeSub" class="text-xs text-slate-400 hidden sm:inline">選擇主題或貼上 YouTube 網址即可開始</span>
+        </div>
+        <button id="localBackToHubBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-300">← 切換模式</button>
+      </div>
       <!-- Room Code Banner (Hidden in Solo) -->
       <div id="roomBannerCard" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
@@ -1038,6 +1046,7 @@
       state.roomCode = String(Math.floor(100000 + Math.random() * 900000));
       state.roomPlayers = [{ id: state.myId, name: state.myName + " (房主)", score: 0, answeredThisRound: false }];
 
+      document.getElementById("localModeBanner").classList.add("hidden");
       document.getElementById("roomBannerCard").classList.remove("hidden");
       document.getElementById("lobbyPlayersCard").classList.remove("hidden");
       document.getElementById("partyAddPlayerRow").classList.add("hidden");
@@ -1675,7 +1684,7 @@
         const btn = document.createElement("button");
         btn.className = "choice-btn p-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-left transition-all";
         btn.dataset.vid = c.videoId;
-        btn.innerHTML = `<div class="font-bold text-sm text-white truncate">${escapeHtml(c.title)}</div><div class="text-xs text-slate-400 truncate">${escapeHtml(c.artist)}</div>`;
+        btn.innerHTML = `<div class="font-bold text-sm text-white break-words whitespace-normal leading-snug">${escapeHtml(c.title)}</div><div class="text-xs text-slate-400 break-words whitespace-normal mt-0.5">${escapeHtml(c.artist)}</div>`;
         btn.addEventListener("click", () => submitChoice(c.videoId, btn));
         grid.appendChild(btn);
       });
@@ -1857,6 +1866,10 @@
           { id: "p2", name: "玩家 2", score: 0, answeredThisRound: false }
         ];
         document.getElementById("roomBannerCard").classList.add("hidden");
+        document.getElementById("localModeBanner").classList.remove("hidden");
+        document.getElementById("localModeBadge").textContent = "🎉 現場派對模式";
+        document.getElementById("localModeBadge").className = "px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/30 text-xs font-extrabold text-amber-300";
+        document.getElementById("localModeSub").textContent = "新增在場玩家後選題開局，揭曉答案再計分";
         document.getElementById("lobbyPlayersCard").classList.remove("hidden");
         document.getElementById("partyAddPlayerRow").classList.remove("hidden");
         document.getElementById("lobbyPlayersTitle").innerHTML = `派對玩家名單 (<span id="lobbyPlayerCount">${state.roomPlayers.length}</span> 人)`;
@@ -1903,9 +1916,15 @@
 
       document.getElementById("partyRevealEarlyBtn").addEventListener("click", revealHostRound);
 
+      document.getElementById("localBackToHubBtn").addEventListener("click", () => switchView("hubView"));
+
       document.getElementById("startSoloDirectBtn").addEventListener("click", () => {
         state.role = "solo";
         document.getElementById("roomBannerCard").classList.add("hidden");
+        document.getElementById("localModeBanner").classList.remove("hidden");
+        document.getElementById("localModeBadge").textContent = "🎧 單人快速練習";
+        document.getElementById("localModeBadge").className = "px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-xs font-extrabold text-emerald-300";
+        document.getElementById("localModeSub").textContent = "自選主題或貼上 YouTube 網址，四選一計分練習";
         document.getElementById("lobbyPlayersCard").classList.add("hidden");
         document.getElementById("partyAddPlayerRow").classList.add("hidden");
         switchView("hostLobbyView");
