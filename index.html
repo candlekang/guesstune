@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -18,10 +18,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
-    body {
+    html, body {
       font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
       background-color: #070B14;
       color: #F8FAFC;
+      touch-action: manipulation;
+      overscroll-behavior-y: none;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+    button, a, input, select, textarea {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (max-width: 768px) {
+      input, textarea, select {
+        font-size: 16px !important;
+      }
     }
     .glass-card {
       background: rgba(17, 24, 39, 0.8);
@@ -57,7 +70,7 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 23:05</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 23:08</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
