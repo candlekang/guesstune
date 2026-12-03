@@ -57,7 +57,7 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 22:55</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-03 23:05</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
@@ -309,7 +309,8 @@
 
       <!-- Settings & Start -->
       <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="grid grid-cols-2 gap-3 flex-1">
+        <div class="space-y-3 flex-1">
+          <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">試聽秒數</label>
             <select id="clipLengthSelect" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-sm text-white">
@@ -330,6 +331,11 @@
               <option value="999">全部可用</option>
             </select>
           </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-emerald-300 font-semibold cursor-pointer select-none">
+            <input id="preferNoAdToggle" type="checkbox" checked class="w-4 h-4 accent-emerald-400" />
+            <span>🚫 優先無廣告試聽（自動將 YT 歌單轉 iTunes 30 秒試聽，找不到才播 YT）</span>
+          </label>
         </div>
         <button id="startGameBtn" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-110 text-slate-950 font-extrabold text-base flex items-center justify-center gap-2 disabled:opacity-40">
           <span>開始本局猜歌</span>
@@ -652,9 +658,7 @@
         </div>
       </div>
 
-      <!-- Rating + Live Chat Grid (Side-by-side on desktop, stacked on mobile) -->
-      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 items-start">
-        <div class="lg:col-span-3 space-y-5">
+
       <!-- My Rating Form -->
       <div id="apprecMyRatingCard" class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between">
@@ -697,35 +701,7 @@
         <div id="apprecRevealDetails" class="space-y-1.5 text-xs"></div>
         <button id="apprecNextTrackBtn" class="hidden w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm">下一首鑑賞 →</button>
       </div>
-        </div>
 
-        <!-- Live Appreciation Chat Room -->
-        <div class="lg:col-span-2 glass-card rounded-2xl p-4 flex flex-col h-[420px] border border-cyan-500/25">
-          <div class="flex items-center justify-between pb-2.5 border-b border-white/10">
-            <span class="text-xs font-extrabold text-cyan-300 flex items-center gap-1.5">
-              <i data-lucide="message-circle" class="w-4 h-4"></i> 鑑賞即時聊天室
-            </span>
-            <span class="text-[10px] text-slate-400">全房即時同步</span>
-          </div>
-
-          <div id="apprecChatMessages" class="flex-1 overflow-y-auto py-3 space-y-2 text-xs pr-1">
-            <div class="text-slate-500 text-center py-4">開始聽歌了，快來聊聊這首歌吧！</div>
-          </div>
-
-          <!-- Quick Reactions -->
-          <div class="flex flex-wrap gap-1 py-2 border-t border-white/10">
-            <button type="button" class="apprec-quick-chat px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-msg="🔥 這首超頂！">🔥 超頂</button>
-            <button type="button" class="apprec-quick-chat px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-msg="😭 聽到想哭">😭 哭了</button>
-            <button type="button" class="apprec-quick-chat px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-msg="😂 笑死這誰選的">😂 笑死</button>
-            <button type="button" class="apprec-quick-chat px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-msg="👏 副歌太神了">👏 好聽</button>
-          </div>
-
-          <form id="apprecChatForm" class="flex gap-1.5 pt-1">
-            <input id="apprecChatInput" type="text" maxlength="100" placeholder="輸入聊天訊息..." class="flex-1 bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
-            <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs shrink-0">送出</button>
-          </form>
-        </div>
-      </div>
     </section>
 
     <!-- APPREC VIEW 4: FINAL BIG BROTHER PODIUM & SHEET EXPORT -->
@@ -752,6 +728,42 @@
       </div>
     </section>
   </main>
+
+  <!-- FLOATING BOTTOM-RIGHT APPRECIATION CHAT WIDGET -->
+  <div id="apprecFloatingChatWrap" class="hidden">
+    <!-- Floating Popover Window -->
+    <div id="apprecChatPopover" class="hidden fixed bottom-20 right-4 sm:right-6 z-40 w-[calc(100vw-2rem)] max-w-[360px] h-[430px] glass-card rounded-2xl p-4 flex flex-col border border-cyan-400/40 shadow-2xl shadow-cyan-500/20">
+      <div class="flex items-center justify-between pb-2.5 border-b border-white/10">
+        <span class="text-xs font-extrabold text-cyan-300 flex items-center gap-1.5">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> 鑑賞即時聊天室
+        </span>
+        <button id="apprecCloseChatBtn" type="button" class="px-2 py-1 rounded-lg hover:bg-white/10 text-xs text-slate-400 hover:text-white">收合 —</button>
+      </div>
+
+      <div id="apprecChatMessages" class="flex-1 overflow-y-auto py-3 space-y-2 text-xs pr-1">
+        <div class="text-slate-500 text-center py-4">隨時打開聊聊每一首歌吧！</div>
+      </div>
+
+      <div class="flex flex-wrap gap-1 py-2 border-t border-white/10">
+        <button type="button" class="apprec-quick-chat px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-msg="🔥 這首超頂！">🔥 超頂</button>
+        <button type="button" class="apprec-quick-chat px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-msg="😭 聽到想哭">😭 哭了</button>
+        <button type="button" class="apprec-quick-chat px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-msg="😂 笑死這誰選的">😂 笑死</button>
+        <button type="button" class="apprec-quick-chat px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200" data-msg="👏 副歌太神了">👏 好聽</button>
+      </div>
+
+      <form id="apprecChatForm" class="flex gap-1.5 pt-1">
+        <input id="apprecChatInput" type="text" maxlength="100" placeholder="輸入聊天訊息..." class="flex-1 bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs shrink-0">送出</button>
+      </form>
+    </div>
+
+    <!-- Floating Action Button (FAB) -->
+    <button id="apprecChatFab" type="button" class="fixed bottom-5 right-4 sm:right-6 z-40 px-4 py-3 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xl shadow-cyan-500/30 flex items-center gap-2 transition-transform hover:scale-105">
+      <i data-lucide="message-circle" class="w-4 h-4"></i>
+      <span>聊天室</span>
+      <span id="apprecChatUnreadBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none">0</span>
+    </button>
+  </div>
 
   <!-- MODAL: Mobile-Friendly PNG Result Preview -->
   <div id="apprecImgModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
@@ -862,6 +874,7 @@
       aiFilteredOutCount: 0,
       ytCustomPool: [],
       ytApiKey: "",
+      preferNoAdAudio: true,
       muted: false,
       gameQueue: [],
       currentIndex: 0,
@@ -974,6 +987,9 @@
       ["hubView", "inviteJoinView", "hostLobbyView", "guestWaitingView", "gameView", "resultsView", "apprecHubView", "apprecInviteView", "apprecSubmitView", "apprecPlayView", "apprecResultView"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
+      const inApprecRoom = ["apprecSubmitView", "apprecPlayView", "apprecResultView"].includes(viewId);
+      const wrap = document.getElementById("apprecFloatingChatWrap");
+      if (wrap) wrap.classList.toggle("hidden", !inApprecRoom);
       lucide.createIcons();
     }
 
@@ -1487,6 +1503,32 @@
       el.textContent = text;
     }
 
+    function parseYouTubeMusicTitle(rawTitle, channelName) {
+      let t = String(rawTitle || "");
+      // Extract quoted/bracketed song title if present (e.g. 'Rich Man', "Chk Chk Boom", 【江南】)
+      const quoted = t.match(/['"「『《【]([^'"」』》】]{2,40})['"」』》】]/);
+      let cleanTitle = quoted ? quoted[1] : t;
+      cleanTitle = cleanTitle
+        .replace(/\b(official|music\s*video|m\/v|mv|lyric\s*video|audio|live|ver\.?|performance|teaser|hd|4k)\b/gi, " ")
+        .replace(/(官方完整版|完整版|官方版|歌詞版|現場版)/g, " ")
+        .replace(/\(.*?\)|\[.*?\]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      let cleanArtist = "";
+      if (t.includes(" - ")) {
+        cleanArtist = t.split(" - ")[0].replace(/\(.*?\)/g, "").trim();
+      } else if (quoted && t.indexOf(quoted[0]) > 1) {
+        cleanArtist = t.slice(0, t.indexOf(quoted[0])).replace(/\(.*?\)/g, "").trim();
+      } else {
+        const ch = String(channelName || "").replace(/VEVO|Official|Topic|- 精選/gi, "").trim();
+        if (!/^(SMTOWN|HYBE LABELS|JYP Entertainment|YG ENTERTAINMENT|相信音樂|太合音樂|YouTube)/i.test(ch)) {
+          cleanArtist = ch;
+        }
+      }
+      return { cleanTitle: cleanTitle || t, cleanArtist };
+    }
+
     function isTitleMatch(trackName, expectedTitle) {
       if (!trackName || !expectedTitle) return false;
       const norm = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
@@ -1520,10 +1562,11 @@
       audio.removeAttribute("src");
       setAudioBadge("正在搜尋 30 秒試聽音訊...", "neutral");
 
-      const cleanTitle = song.title.replace(/\(.*?\)|\[.*?\]|【.*?】/g, " ").trim();
-      const cleanArtist = song.artist.split(/feat\.|ft\.|&|x|\+/i)[0].trim();
-      let url = await fetchItunesPreviewJsonp(`${cleanTitle} ${cleanArtist}`, song.title, "TW");
-      if (!url) url = await fetchItunesPreviewJsonp(`${cleanTitle} ${cleanArtist}`, song.title, "US");
+      const { cleanTitle, cleanArtist } = parseYouTubeMusicTitle(song.title, song.artist);
+      const searchTerm = `${cleanArtist} ${cleanTitle}`.trim();
+      let url = await fetchItunesPreviewJsonp(searchTerm, cleanTitle, "TW");
+      if (!url) url = await fetchItunesPreviewJsonp(searchTerm, cleanTitle, "US");
+      if (!url && cleanTitle) url = await fetchItunesPreviewJsonp(cleanTitle, cleanTitle, "US");
 
       if (url && state.gameQueue[state.currentIndex]?.videoId === song.videoId) {
         state.activePreviewUrl = url;
@@ -1535,10 +1578,12 @@
       }
 
       if (state.gameQueue[state.currentIndex]?.videoId === song.videoId) {
-        if (window.YT && window.YT.Player && !state.ytEmbedFailed) {
-          setAudioBadge("YouTube 原曲音源就緒 ✓（點擊播放片段）", "ok");
+        if (state.preferNoAdAudio && state.activePreviewUrl) {
+          setAudioBadge("🚫 已轉為 iTunes 無廣告試聽 ✓（0 廣告秒播）", "ok");
+        } else if (window.YT && window.YT.Player && !state.ytEmbedFailed) {
+          setAudioBadge("YouTube 原曲音源就緒 ✓（未找到試聽，可能有廣告）", "neutral");
         } else if (state.activePreviewUrl) {
-          setAudioBadge("試聽音訊就緒 ✓（點擊播放片段）", "ok");
+          setAudioBadge("🚫 已轉為 iTunes 無廣告試聽 ✓", "ok");
         } else {
           setAudioBadge("正在載入 YouTube 音源...", "neutral");
         }
@@ -1583,6 +1628,7 @@
         audio.play().then(() => { audio.pause(); audio.muted = false; }).catch(() => { audio.muted = false; });
       } catch (e) {}
 
+      state.preferNoAdAudio = !!document.getElementById("preferNoAdToggle")?.checked;
       const count = parseInt(document.getElementById("songCountSelect").value, 10);
       state.clipLength = parseInt(document.getElementById("clipLengthSelect").value, 10);
       state.gameQueue = [...filtered].sort(() => Math.random() - 0.5).slice(0, Math.min(count, filtered.length));
@@ -2016,7 +2062,10 @@
         const audio = document.getElementById("audioPreviewPlayer");
         if (state.clipSecondsLeft <= 0) state.clipSecondsLeft = state.clipLength;
         state.isPlaying = true;
-        if (!state.ytEmbedFailed && state.ytPlayer?.playVideo) {
+        if (state.preferNoAdAudio && state.activePreviewUrl && audio) {
+          audio.currentTime = 0;
+          audio.play().catch(() => showToast("請點一下播放鍵以啟動本機音訊", "warn"));
+        } else if (!state.ytEmbedFailed && state.ytPlayer?.playVideo) {
           try { state.ytPlayer.playVideo(); } catch (e) {}
         } else if (state.activePreviewUrl && audio) {
           audio.currentTime = 0;
@@ -2754,7 +2803,30 @@
         `;
         box.appendChild(row);
         box.scrollTop = box.scrollHeight;
+        const pop = document.getElementById("apprecChatPopover");
+        const badge = document.getElementById("apprecChatUnreadBadge");
+        if (pop && pop.classList.contains("hidden") && badge && !isMe) {
+          const cur = parseInt(badge.textContent || "0", 10) + 1;
+          badge.textContent = cur;
+          badge.classList.remove("hidden");
+        }
       }
+
+      document.getElementById("apprecChatFab").addEventListener("click", () => {
+        const pop = document.getElementById("apprecChatPopover");
+        const badge = document.getElementById("apprecChatUnreadBadge");
+        pop.classList.toggle("hidden");
+        if (!pop.classList.contains("hidden") && badge) {
+          badge.textContent = "0";
+          badge.classList.add("hidden");
+          const box = document.getElementById("apprecChatMessages");
+          if (box) box.scrollTop = box.scrollHeight;
+        }
+      });
+
+      document.getElementById("apprecCloseChatBtn").addEventListener("click", () => {
+        document.getElementById("apprecChatPopover").classList.add("hidden");
+      });
 
       function sendApprecChatMessage(rawText) {
         const text = (rawText || "").trim();
