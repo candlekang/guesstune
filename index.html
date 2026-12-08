@@ -75,7 +75,7 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-04 08:53</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-08 11:32</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
@@ -356,7 +356,11 @@
           </div>
           <label class="flex items-center gap-2 text-xs text-emerald-300 font-semibold cursor-pointer select-none">
             <input id="preferNoAdToggle" type="checkbox" checked class="w-4 h-4 accent-emerald-400" />
-            <span>🚫 優先無廣告試聽（自動將 YT 歌單轉 iTunes 30 秒試聽，找不到才播 YT）</span>
+            <span>🚫 優先無廣告試聽（自動將 YT 歌單轉 iTunes / Deezer 30 秒試聽）</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs text-cyan-300 font-semibold cursor-pointer select-none">
+            <input id="strictNoAdToggle" type="checkbox" class="w-4 h-4 accent-cyan-400" />
+            <span>🛡️ 保證整場 0 廣告（自動篩掉找不到純音訊的 YT 曲目）</span>
           </label>
         </div>
         <button id="startGameBtn" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-110 text-slate-950 font-extrabold text-base flex items-center justify-center gap-2 disabled:opacity-40">
@@ -420,7 +424,10 @@
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
           </button>
           <div>
-            <div class="text-xs text-slate-400 font-medium" id="gameRoleBadge">房主控制台</div>
+            <div class="flex items-center gap-2">
+              <div class="text-xs text-slate-400 font-medium" id="gameRoleBadge">房主控制台</div>
+              <button id="guestManualSyncBtn" class="hidden px-2 py-0.5 rounded-full bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-[10px] font-bold text-cyan-300">🔄 同步進度</button>
+            </div>
             <div class="text-base font-extrabold text-white">第 <span id="currentRoundNum">1</span> / <span id="totalRoundNum">5</span> 題</div>
           </div>
         </div>
@@ -1022,6 +1029,9 @@
     const RELAY_BASE = "https://ntfy.sh/gt_v1_";
     let roomEventSource = null;
     let joinRetryTimer = null;
+    let guestWatchdogTimer = null;
+    let lastSseActivityAt = 0;
+    let lastHostSnapshot = null;
     const seenRelayIds = new Set();
 
     function cleanupPeer() {
@@ -1033,6 +1043,11 @@
         clearInterval(joinRetryTimer);
         joinRetryTimer = null;
       }
+      if (guestWatchdogTimer) {
+        clearInterval(guestWatchdogTimer);
+        guestWatchdogTimer = null;
+      }
+      lastHostSnapshot = null;
       seenRelayIds.clear();
       state.peer = null;
       state.hostConn = null;
@@ -1061,11 +1076,13 @@
     }
 
     function subscribeRelaySSE(topicSuffix, onOpen, onMessage, onError) {
+      if (roomEventSource) { try { roomEventSource.close(); } catch (e) {} }
       const url = `${RELAY_BASE}${state.roomCode}_${topicSuffix}/sse?since=2m`;
       const es = new EventSource(url);
       roomEventSource = es;
-      es.onopen = () => { if (onOpen) onOpen(); };
+      es.onopen = () => { lastSseActivityAt = Date.now(); if (onOpen) onOpen(); };
       es.onmessage = (ev) => {
+        lastSseActivityAt = Date.now();
         try {
           const env = JSON.parse(ev.data);
           if (env.event === "message" && env.id && !seenRelayIds.has(env.id)) {
@@ -1115,6 +1132,14 @@
 
     function handleHostMessage(_conn, msg) {
       if (!msg || !msg.type) return;
+      if (msg.type === "REQUEST_SYNC") {
+        if (lastHostSnapshot) {
+          broadcastToGuests(lastHostSnapshot);
+        } else {
+          broadcastToGuests({ type: "PLAYERS_SYNC", players: state.roomPlayers });
+        }
+        return;
+      }
       if (msg.type === "JOIN") {
         const pid = msg.playerId || ("g_" + Date.now());
         if (!state.roomPlayers.some(p => p.id === pid)) {
@@ -1176,6 +1201,32 @@
           document.getElementById("guestRoomCodeLabel").textContent = `房號 ${code}`;
           switchView("guestWaitingView");
           showToast("成功加入房間！", "success");
+          if (guestWatchdogTimer) clearInterval(guestWatchdogTimer);
+          guestWatchdogTimer = setInterval(async () => {
+            if (state.role !== "guest" || !state.roomCode) return;
+            const stale = Date.now() - lastSseActivityAt > 4500;
+            const closed = !roomEventSource || roomEventSource.readyState === 2;
+            if (stale || closed) {
+              if (closed) {
+                subscribeRelaySSE("guests", null, confirmJoined);
+              }
+              try {
+                const res = await fetch(`${RELAY_BASE}${state.roomCode}_guests/json?poll=1&since=3m&_t=${Date.now()}`, { cache: "no-store" });
+                if (res.ok) {
+                  const lines = (await res.text()).split("\n").map(l => l.trim()).filter(Boolean);
+                  for (const line of lines) {
+                    try {
+                      const env = JSON.parse(line);
+                      if (env.event === "message" && env.id && !seenRelayIds.has(env.id)) {
+                        seenRelayIds.add(env.id);
+                        confirmJoined(JSON.parse(env.message));
+                      }
+                    } catch (e) {}
+                  }
+                }
+              } catch (e) {}
+            }
+          }, 4500);
         }
         handleGuestMessage(msg);
       };
@@ -1231,6 +1282,11 @@
         box.innerHTML = state.roomPlayers.map(p => `<span class="px-2.5 py-1 rounded-full bg-slate-800 border border-white/10 text-xs font-semibold text-white">${escapeHtml(p.name)}</span>`).join("");
         renderLiveScoreStrip();
       } else if (msg.type === "ROUND_START") {
+        if (state.currentIndex === msg.roundIndex && state.roundPhase === "guessing" && !document.getElementById("gameView").classList.contains("hidden")) {
+          if (msg.players) { state.roomPlayers = msg.players; renderLiveScoreStrip(); }
+          return;
+        }
+        if (msg.players) state.roomPlayers = msg.players;
         state.roundPhase = "guessing";
         state.currentIndex = msg.roundIndex;
         state.gameQueue = new Array(msg.totalRounds).fill(null);
@@ -1240,7 +1296,9 @@
         state.clipSecondsLeft = msg.clipLength;
 
         switchView("gameView");
-        document.getElementById("gameRoleBadge").textContent = `線上房間 ${state.roomCode} · 玩家端`;
+        document.getElementById("guestManualSyncBtn").classList.add("hidden");
+      document.getElementById("gameRoleBadge").textContent = `線上房間 ${state.roomCode} · 玩家端`;
+        document.getElementById("guestManualSyncBtn").classList.remove("hidden");
         document.getElementById("currentRoundNum").textContent = msg.roundIndex + 1;
         document.getElementById("totalRoundNum").textContent = msg.totalRounds;
         document.getElementById("roundProgressBar").style.width = `${((msg.roundIndex + 1) / msg.totalRounds) * 100}%`;
@@ -1307,6 +1365,7 @@
           setAudioBadge("遠端音訊已同步 ✓（點播放鍵即可在本機聆聽）", "ok");
         }
       } else if (msg.type === "ROUND_REVEAL") {
+        if (state.roundPhase === "revealed" && msg.roundIndex === state.currentIndex) return;
         state.roundPhase = "revealed";
         state.roomPlayers = msg.players || state.roomPlayers;
         markSongPlayedToday(msg.song);
@@ -1651,6 +1710,36 @@
       });
     }
 
+    function fetchDeezerPreviewJsonp(term, expectedTitle) {
+      return new Promise((resolve) => {
+        const cb = "_dzCb_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+        const s = document.createElement("script");
+        const t = setTimeout(() => { clean(); resolve(null); }, 4000);
+        function clean() { clearTimeout(t); try { delete window[cb]; } catch (e) {} if (s.parentNode) s.parentNode.removeChild(s); }
+        window[cb] = (d) => {
+          clean();
+          const h = (d && d.data || []).find(r => r.preview && isTitleMatch(r.title, expectedTitle));
+          resolve(h ? h.preview : null);
+        };
+        s.onerror = () => { clean(); resolve(null); };
+        s.src = `https://api.deezer.com/search?q=${encodeURIComponent(term)}&limit=5&output=jsonp&callback=${cb}`;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function resolveZeroAdPreview(song) {
+      if (song._cachedPreviewUrl !== undefined) return song._cachedPreviewUrl;
+      const { cleanTitle, cleanArtist } = parseYouTubeMusicTitle(song.title, song.artist);
+      const searchTerm = `${cleanArtist} ${cleanTitle}`.trim();
+      let url = await fetchItunesPreviewJsonp(searchTerm, cleanTitle, "TW");
+      if (!url) url = await fetchItunesPreviewJsonp(searchTerm, cleanTitle, "US");
+      if (!url) url = await fetchDeezerPreviewJsonp(searchTerm, cleanTitle);
+      if (!url && cleanTitle) url = await fetchItunesPreviewJsonp(cleanTitle, cleanTitle, "US");
+      if (!url && cleanTitle) url = await fetchDeezerPreviewJsonp(cleanTitle, cleanTitle);
+      song._cachedPreviewUrl = url || null;
+      return song._cachedPreviewUrl;
+    }
+
     async function loadAudioForRound(song) {
       state.activePreviewUrl = null;
       const audio = document.getElementById("audioPreviewPlayer");
@@ -1658,11 +1747,7 @@
       audio.removeAttribute("src");
       setAudioBadge("正在搜尋 30 秒試聽音訊...", "neutral");
 
-      const { cleanTitle, cleanArtist } = parseYouTubeMusicTitle(song.title, song.artist);
-      const searchTerm = `${cleanArtist} ${cleanTitle}`.trim();
-      let url = await fetchItunesPreviewJsonp(searchTerm, cleanTitle, "TW");
-      if (!url) url = await fetchItunesPreviewJsonp(searchTerm, cleanTitle, "US");
-      if (!url && cleanTitle) url = await fetchItunesPreviewJsonp(cleanTitle, cleanTitle, "US");
+      const url = await resolveZeroAdPreview(song);
 
       if (url && state.gameQueue[state.currentIndex]?.videoId === song.videoId) {
         state.activePreviewUrl = url;
@@ -1729,16 +1814,47 @@
         audio.play().then(() => { audio.pause(); audio.muted = false; }).catch(() => { audio.muted = false; });
       } catch (e) {}
 
+      if (state.role === "party" && state.roomPlayers.length === 0) {
+        showToast("派對模式至少需要 1 位玩家", "warn");
+        return;
+      }
       state.preferNoAdAudio = !!document.getElementById("preferNoAdToggle")?.checked;
+      const strictNoAd = !!document.getElementById("strictNoAdToggle")?.checked;
       const count = parseInt(document.getElementById("songCountSelect").value, 10);
       state.clipLength = parseInt(document.getElementById("clipLengthSelect").value, 10);
-      state.gameQueue = [...filtered].sort(() => Math.random() - 0.5).slice(0, Math.min(count, filtered.length));
+      let candidates = [...filtered].sort(() => Math.random() - 0.5);
+
+      if (strictNoAd) {
+        state.preferNoAdAudio = true;
+        showToast("正在轉檔並篩選 0 廣告純音訊曲目，請稍候...", "info");
+        const scanPool = candidates.slice(0, Math.min(candidates.length, Math.max(count * 2, 24)));
+        await Promise.all(scanPool.map(async (s) => {
+          if (s._needsOembed) {
+            try {
+              const r = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent("https://www.youtube.com/watch?v=" + s.videoId)}&format=json`);
+              if (r.ok) {
+                const d = await r.json();
+                if (d.title) s.title = d.title;
+                if (d.author_name) s.artist = d.author_name;
+              }
+            } catch (e) {}
+            s._needsOembed = false;
+          }
+          await resolveZeroAdPreview(s);
+        }));
+        const zeroAdSongs = scanPool.filter(s => !!s._cachedPreviewUrl);
+        if (zeroAdSongs.length === 0) {
+          showToast("這批歌曲都找不到無廣告試聽檔，請取消「保證整場 0 廣告」再試", "warn");
+          return;
+        }
+        candidates = zeroAdSongs;
+        showToast(`已篩出 ${Math.min(count, candidates.length)} 首 0 廣告曲目開局！`, "success");
+      }
+
+      state.gameQueue = candidates.slice(0, Math.min(count, candidates.length));
       state.roomPlayers.forEach(p => { p.score = 0; p.answeredThisRound = false; });
       if (state.role === "solo") {
         state.roomPlayers = [{ id: state.myId, name: "我", score: 0, answeredThisRound: false }];
-      } else if (state.role === "party" && state.roomPlayers.length === 0) {
-        showToast("派對模式至少需要 1 位玩家", "warn");
-        return;
       }
 
       const needMeta = state.gameQueue.filter(s => s._needsOembed);
@@ -1813,14 +1929,16 @@
       loadAudioForRound(song);
 
       if (state.role === "host") {
-        broadcastToGuests({
+        lastHostSnapshot = {
           type: "ROUND_START",
           roundIndex: idx,
           totalRounds: state.gameQueue.length,
           videoId: song.videoId,
           choices,
-          clipLength: state.clipLength
-        });
+          clipLength: state.clipLength,
+          players: state.roomPlayers
+        };
+        broadcastToGuests(lastHostSnapshot);
       }
       lucide.createIcons();
     }
@@ -1908,7 +2026,8 @@
         renderPartyAwardGrid();
       }
       if (state.role === "host") {
-        broadcastToGuests({ type: "ROUND_REVEAL", song, players: state.roomPlayers });
+        lastHostSnapshot = { type: "ROUND_REVEAL", roundIndex: state.currentIndex, song, players: state.roomPlayers };
+        broadcastToGuests(lastHostSnapshot);
       }
     }
 
@@ -2263,6 +2382,16 @@
       });
 
 
+      document.getElementById("guestManualSyncBtn").addEventListener("click", async () => {
+        if (state.role !== "guest" || !state.roomCode) return;
+        showToast("正在向房主請求同步最新題目...", "info");
+        await sendToHost({ type: "REQUEST_SYNC", playerId: state.myId });
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && state.role === "guest" && state.roomCode) {
+          sendToHost({ type: "REQUEST_SYNC", playerId: state.myId });
+        }
+      });
       document.getElementById("globalRefreshBtn").addEventListener("click", () => {
         stopAllMedia();
         cleanupPeer();
