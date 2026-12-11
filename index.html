@@ -75,7 +75,7 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-11 11:12</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-11 13:48</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
@@ -129,25 +129,50 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
 
     <!-- VIEW 1: ENTRY / LOBBY HUB -->
-    <section id="hubView" class="space-y-6">
-      <div class="text-center space-y-2 max-w-2xl mx-auto">
-        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-200 to-emerald-300 bg-clip-text text-transparent">
+    <section id="hubView" class="space-y-4 sm:space-y-6">
+      <div class="text-center space-y-1.5 sm:space-y-2 max-w-2xl mx-auto">
+        <h1 class="text-xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-200 to-emerald-300 bg-clip-text text-transparent">
           線上開房猜歌，輸入房號立即開戰
         </h1>
-        <p class="text-sm sm:text-base text-slate-400">
+        <p class="text-xs sm:text-base text-slate-400 hidden sm:block">
           免登入建立專屬房間並分享 6 位數房號，好友在各自手機搜尋房號即可連線搶答！支援 AI 關鍵字出題、YouTube 網址直抓與同日不重複機制。
         </p>
+        <p class="text-xs text-slate-400 sm:hidden">點選下方玩法立即開戰（免費 0 廣告雲端曲庫）</p>
       </div>
 
-      <!-- 3 Entry Cards: Create Room / Join Room / Solo -->
+      <!-- Mobile-First Above-The-Fold 2x2 Mode Quick Selector (All 4 modes visible on Screen 1) -->
+      <div id="mobileModeQuickGrid" class="grid grid-cols-2 gap-2.5 sm:hidden">
+        <button id="mobModeHostBtn" type="button" class="p-3.5 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-left transition-all active:scale-95">
+          <div class="text-lg leading-none mb-1">👑</div>
+          <div class="text-sm font-extrabold text-white">線上開房</div>
+          <div class="text-[11px] text-emerald-200/90 mt-0.5">當房主建房號</div>
+        </button>
+        <button id="mobModeJoinBtn" type="button" class="p-3.5 rounded-2xl bg-slate-900/90 border border-cyan-500/40 text-left transition-all active:scale-95">
+          <div class="text-lg leading-none mb-1">🚀</div>
+          <div class="text-sm font-extrabold text-white">房號加入</div>
+          <div class="text-[11px] text-cyan-200/80 mt-0.5">輸入房號參戰</div>
+        </button>
+        <button id="mobModePartyBtn" type="button" class="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-left transition-all active:scale-95">
+          <div class="text-lg leading-none mb-1">🎉</div>
+          <div class="text-sm font-extrabold text-white">現場派對</div>
+          <div class="text-[11px] text-amber-200/90 mt-0.5">同台手機搶答 →</div>
+        </button>
+        <button id="mobModeSoloBtn" type="button" class="p-3.5 rounded-2xl bg-slate-800/90 border border-white/20 text-left transition-all active:scale-95">
+          <div class="text-lg leading-none mb-1">🎧</div>
+          <div class="text-sm font-extrabold text-white">單人練習</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">免等人秒開玩 →</div>
+        </button>
+      </div>
+
+      <!-- 4 Entry Cards: Create Room / Join Room / Party / Solo -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Create Online Room -->
-        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4 border-2 border-emerald-500/40">
-          <div class="space-y-2">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+        <div id="hubCardCreate" class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3 sm:space-y-4 border-2 border-emerald-500/40">
+          <div class="space-y-1.5 sm:space-y-2">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
               <i data-lucide="plus-square" class="w-5 h-5"></i>
             </div>
-            <h2 class="text-lg font-extrabold text-white">建立線上房間 (房主)</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">建立線上房間 (房主)</h2>
             <p class="text-xs text-slate-400 leading-relaxed">產生專屬 6 位數房號，負責選題（AI 關鍵字或 YouTube 網址）與控制播放，好友連線搶答。</p>
           </div>
           <div class="space-y-2.5">
@@ -159,12 +184,12 @@
         </div>
 
         <!-- Search Room Code & Join -->
-        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4 border-2 border-cyan-500/40">
-          <div class="space-y-2">
-            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
+        <div id="hubCardJoin" class="hidden sm:flex glass-card rounded-2xl p-4 sm:p-5 flex-col justify-between space-y-3 sm:space-y-4 border-2 border-cyan-500/40">
+          <div class="space-y-1.5 sm:space-y-2">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
               <i data-lucide="search" class="w-5 h-5"></i>
             </div>
-            <h2 class="text-lg font-extrabold text-white">搜尋房號加入 (玩家)</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">搜尋房號加入 (玩家)</h2>
             <p class="text-xs text-slate-400 leading-relaxed">輸入房主提供的 6 位數房號，免註冊即可加入房間，在自己手機上同步看題與搶答計分。</p>
           </div>
           <div class="space-y-2.5">
@@ -177,7 +202,7 @@
         </div>
 
         <!-- Local Party Mode -->
-        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4 border-2 border-amber-500/35">
+        <div id="hubCardParty" class="hidden sm:flex glass-card rounded-2xl p-4 sm:p-5 flex-col justify-between space-y-3 sm:space-y-4 border-2 border-amber-500/35">
           <div class="space-y-2">
             <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center">
               <i data-lucide="users" class="w-5 h-5"></i>
@@ -191,7 +216,7 @@
         </div>
 
         <!-- Solo Practice -->
-        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div id="hubCardSolo" class="hidden sm:flex glass-card rounded-2xl p-4 sm:p-5 flex-col justify-between space-y-3 sm:space-y-4">
           <div class="space-y-2">
             <div class="w-10 h-10 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center">
               <i data-lucide="headphones" class="w-5 h-5"></i>
@@ -2829,6 +2854,40 @@
 
       document.getElementById("createRoomBtn").addEventListener("click", createOnlineRoom);
       document.getElementById("joinRoomBtn").addEventListener("click", joinOnlineRoom);
+
+      // Mobile above-the-fold 2x2 quick mode switcher
+      const setMobileHubTab = (tab) => {
+        const createCard = document.getElementById("hubCardCreate");
+        const joinCard = document.getElementById("hubCardJoin");
+        const hostBtn = document.getElementById("mobModeHostBtn");
+        const joinBtn = document.getElementById("mobModeJoinBtn");
+        if (!createCard || !joinCard || !hostBtn || !joinBtn) return;
+        const showCreate = tab === "host";
+        createCard.classList.toggle("hidden", !showCreate);
+        createCard.classList.toggle("flex", showCreate);
+        joinCard.classList.toggle("hidden", showCreate);
+        joinCard.classList.toggle("flex", !showCreate);
+        hostBtn.className = showCreate
+          ? "p-3.5 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-left transition-all active:scale-95"
+          : "p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/35 text-left transition-all active:scale-95";
+        joinBtn.className = !showCreate
+          ? "p-3.5 rounded-2xl bg-cyan-500/20 border-2 border-cyan-400 text-left transition-all active:scale-95"
+          : "p-3.5 rounded-2xl bg-slate-900/90 border border-cyan-500/40 text-left transition-all active:scale-95";
+      };
+      document.getElementById("mobModeHostBtn")?.addEventListener("click", () => {
+        setMobileHubTab("host");
+        document.getElementById("hostNameInput")?.focus();
+      });
+      document.getElementById("mobModeJoinBtn")?.addEventListener("click", () => {
+        setMobileHubTab("join");
+        document.getElementById("joinRoomCodeInput")?.focus();
+      });
+      document.getElementById("mobModePartyBtn")?.addEventListener("click", () => {
+        document.getElementById("startPartyDirectBtn")?.click();
+      });
+      document.getElementById("mobModeSoloBtn")?.addEventListener("click", () => {
+        document.getElementById("startSoloDirectBtn")?.click();
+      });
 
 
       document.getElementById("startPartyDirectBtn").addEventListener("click", () => {
