@@ -75,7 +75,7 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-11 10:15</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-11 10:45</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
@@ -301,7 +301,7 @@
           <!-- YouTube Data API v3 Key Drawer -->
           <div class="rounded-xl bg-slate-900/60 border border-white/10 p-3 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span id="ytApiStatusText" class="text-[11px] text-slate-400">目前使用內建 38 首曲庫 · 綁定 YouTube API Key 可升級全網即時搜歌</span>
+              <span id="ytApiStatusText" class="text-[11px] text-emerald-300 font-semibold">✓ 已內建免費全網曲庫（iTunes 0 廣告試聽）· 選填 YouTube API Key 可另搜 YT 影片</span>
               <button id="toggleYtApiBoxBtn" type="button" class="text-[11px] font-bold text-cyan-300 hover:underline">🔑 設定 YouTube API Key</button>
             </div>
             <div id="ytApiKeyBox" class="hidden flex flex-col sm:flex-row gap-2 pt-1">
@@ -444,8 +444,17 @@
           <audio id="audioPreviewPlayer" playsinline preload="auto" class="hidden"></audio>
           <div id="ytPlayerWrapper" class="w-full h-full"><div id="ytPlayerMount"></div></div>
 
-          <div id="blindfoldOverlay" class="yt-blindfold absolute inset-0 z-10 flex flex-col items-center justify-center p-5 text-center">
-            <div id="eqVisualizer" class="eq-paused flex items-end justify-center gap-1.5 h-12 mb-3">
+          <!-- Spoiler-free Ad-Skip Shield (hides YouTube top title bar while exposing bottom-right Skip Ad button) -->
+          <div id="ytAdPeekShield" class="hidden absolute inset-x-0 top-0 h-[84px] z-20 bg-[#070B14] border-b border-amber-400/50 px-4 flex items-center justify-between gap-2 shadow-2xl">
+            <div class="text-left">
+              <div class="text-xs font-extrabold text-amber-300">🙈 歌名已遮蔽（廣告略過模式）</div>
+              <div class="text-[11px] text-slate-300">請點下方 YouTube 右下角「略過廣告」，結束後會自動蓋回盲聽</div>
+            </div>
+            <button id="restoreBlindfoldBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs shrink-0">恢復盲聽遮罩</button>
+          </div>
+
+          <div id="blindfoldOverlay" class="yt-blindfold absolute inset-0 z-10 flex flex-col items-center justify-center p-4 text-center">
+            <div id="eqVisualizer" class="eq-paused flex items-end justify-center gap-1.5 h-10 mb-2.5">
               <div class="eq-bar w-2 bg-emerald-400 rounded-full"></div>
               <div class="eq-bar w-2 bg-teal-400 rounded-full"></div>
               <div class="eq-bar w-2 bg-cyan-400 rounded-full"></div>
@@ -455,7 +464,14 @@
               <div class="eq-bar w-2 bg-emerald-400 rounded-full"></div>
             </div>
             <div class="text-lg font-extrabold text-white mb-1" id="playerStatusText">準備播放片段</div>
-            <div id="audioEngineBadge" class="mb-3 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-800/90 border border-white/10 text-slate-300">音訊準備中...</div>
+            <div id="audioEngineBadge" class="mb-2.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-800/90 border border-white/10 text-slate-300">音訊準備中...</div>
+
+            <!-- Live YouTube Ad Alert Bar -->
+            <div id="ytAdAlertBar" class="hidden mb-2.5 px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 flex flex-wrap items-center justify-center gap-2 text-xs">
+              <span class="font-extrabold text-amber-200">📢 偵測到 YouTube 廣告（倒數已自動暫停）</span>
+              <button id="toggleAdPeekBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px]">👆 不爆雷略過廣告</button>
+              <button id="skipAdSongBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-200 font-bold text-[11px]">⏭️ 跳過廣告曲</button>
+            </div>
 
             <div id="hostPlayControls" class="flex flex-wrap items-center justify-center gap-2">
               <button id="playClipBtn" class="px-5 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm flex items-center gap-2 shadow-lg">
@@ -465,6 +481,13 @@
               <button id="extendClipBtn" class="px-4 py-2.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-colors">
                 <i data-lucide="plus-circle" class="w-4 h-4 text-cyan-400"></i> 多聽 5 秒
               </button>
+            </div>
+
+            <!-- Manual helper shown only when playing via YouTube iframe -->
+            <div id="ytFallbackAdHelper" class="hidden mt-2 flex flex-wrap items-center justify-center gap-2">
+              <button id="manualAdPeekBtn" type="button" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline">📢 正在播廣告？點此不爆雷按略過</button>
+              <span class="text-slate-600 text-[11px]">·</span>
+              <button id="manualSkipAdSongBtn" type="button" class="text-[11px] font-bold text-slate-400 hover:text-white underline">跳過這首</button>
             </div>
           </div>
         </div>
@@ -918,7 +941,12 @@
       ytPlayer: null,
       partyRoundAwards: {},
       ytEmbedFailed: false,
-      activePreviewUrl: null
+      activePreviewUrl: null,
+      aiSearchSeq: 0,
+      ytAdMonitorId: null,
+      isAdPlaying: false,
+      adPeekActive: false,
+      ytStartSeconds: 30
     };
 
     function loadPersisted() {
@@ -936,11 +964,11 @@
       const el = document.getElementById("ytApiStatusText");
       if (!el) return;
       if (state.ytApiKey) {
-        el.textContent = "✓ 已啟用全網 YouTube 即時搜歌模式（YouTube Data API v3）";
+        el.textContent = "✓ 已啟用 YouTube API + 免費全網曲庫雙引擎搜歌";
         el.className = "text-[11px] text-emerald-300 font-semibold";
       } else {
-        el.textContent = "目前使用內建 38 首曲庫 · 綁定 YouTube API Key 可升級全網即時搜歌";
-        el.className = "text-[11px] text-slate-400";
+        el.textContent = "✓ 已內建免費全網曲庫（iTunes 0 廣告試聽）· 選填 YouTube API Key 可另搜 YT 影片";
+        el.className = "text-[11px] text-emerald-300 font-semibold";
       }
     }
 
@@ -1064,10 +1092,51 @@
       if (ytCustomList) ytCustomList.innerHTML = "";
     }
 
+    function isYouTubeSong(song) {
+      return !!(song && song.source !== "itunes" && song.videoId && !String(song.videoId).startsWith("it_"));
+    }
+
+    function stopYtAdMonitor() {
+      if (state.ytAdMonitorId) {
+        clearInterval(state.ytAdMonitorId);
+        state.ytAdMonitorId = null;
+      }
+      state.isAdPlaying = false;
+      state.adPeekActive = false;
+      const alertBar = document.getElementById("ytAdAlertBar");
+      const peekShield = document.getElementById("ytAdPeekShield");
+      if (alertBar) alertBar.classList.add("hidden");
+      if (peekShield) peekShield.classList.add("hidden");
+    }
+
+    function setAdPeekMode(active) {
+      state.adPeekActive = !!active;
+      const blindfold = document.getElementById("blindfoldOverlay");
+      const peekShield = document.getElementById("ytAdPeekShield");
+      if (active) {
+        state.isAdPlaying = true;
+        if (blindfold) blindfold.classList.add("hidden");
+        if (peekShield) peekShield.classList.remove("hidden");
+        const statusEl = document.getElementById("playerStatusText");
+        if (statusEl) statusEl.textContent = "廣告略過模式（計時已暫停）";
+      } else {
+        state.isAdPlaying = false;
+        if (peekShield) peekShield.classList.add("hidden");
+        if (blindfold && state.roundPhase === "guessing") blindfold.classList.remove("hidden");
+        const alertBar = document.getElementById("ytAdAlertBar");
+        if (alertBar) alertBar.classList.add("hidden");
+        const statusEl = document.getElementById("playerStatusText");
+        if (statusEl) statusEl.textContent = state.isPlaying ? "盲聽播放中..." : "準備播放片段";
+      }
+    }
+
     function stopAllMedia() {
       clearInterval(state.clipTimerId);
       state.clipTimerId = null;
       state.isPlaying = false;
+      stopYtAdMonitor();
+      const adHelper = document.getElementById("ytFallbackAdHelper");
+      if (adHelper) adHelper.classList.add("hidden");
       try {
         const audio = document.getElementById("audioPreviewPlayer");
         if (audio) {
@@ -1409,8 +1478,8 @@
           audio.src = msg.previewUrl;
           audio.muted = !!state.muted;
           audio.load();
-          setAudioBadge("遠端音訊已同步 ✓（點播放鍵即可在本機聆聽）", "ok");
-        } else if (msg.videoId && window.YT && window.YT.Player) {
+          setAudioBadge("遠端音訊已同步 ✓（0 廣告 · 點播放鍵即可聆聽）", "ok");
+        } else if (msg.videoId && !String(msg.videoId).startsWith("it_") && window.YT && window.YT.Player) {
           state.ytEmbedFailed = false;
           if (state.ytPlayer && typeof state.ytPlayer.loadVideoById === "function") {
             state.ytPlayer.loadVideoById({ videoId: msg.videoId, startSeconds: 30 });
@@ -1467,10 +1536,15 @@
         document.getElementById("blindfoldOverlay").classList.add("hidden");
         document.getElementById("answerRevealCard").classList.remove("hidden");
         document.getElementById("nextRoundBtn").classList.add("hidden");
-        document.getElementById("revealThumb").src = `https://i.ytimg.com/vi/${msg.song.videoId}/hqdefault.jpg`;
+        const isYtGuest = isYouTubeSong(msg.song);
+        document.getElementById("revealThumb").src = msg.song.artworkUrl || (isYtGuest ? `https://i.ytimg.com/vi/${msg.song.videoId}/hqdefault.jpg` : "");
         document.getElementById("revealTitle").textContent = msg.song.title;
         document.getElementById("revealArtist").textContent = msg.song.artist;
-        document.getElementById("revealYtLink").href = `https://www.youtube.com/watch?v=${msg.song.videoId}`;
+        const guestYtLink = document.getElementById("revealYtLink");
+        guestYtLink.href = isYtGuest
+          ? `https://www.youtube.com/watch?v=${msg.song.videoId}`
+          : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${msg.song.artist} ${msg.song.title}`)}`;
+        guestYtLink.textContent = isYtGuest ? "YouTube 原片" : "YouTube 搜尋原片";
         highlightCorrectChoice(msg.song.videoId);
         renderLiveScoreStrip();
       } else if (msg.type === "GAME_OVER") {
@@ -1513,9 +1587,109 @@
     // =========================================================
     // AI SEARCH & YOUTUBE URL PARSER
     // =========================================================
+    function cleanItunesTrackTitle(rawTitle) {
+      return String(rawTitle || "")
+        .replace(/\s*[\(（][^\)）]*(?:戲劇|電影|電視劇|動畫|主題曲|片頭曲|片尾曲|插曲|Remaster|Bonus Track|Album Version|Radio Edit|Original Motion Picture)[^\)）]*[\)）]/gi, "")
+        .replace(/\s*-\s*(?:Single|EP|Remastered.*|Live.*)$/i, "")
+        .replace(/\s+/g, " ")
+        .trim() || String(rawTitle || "");
+    }
+
+    function fetchItunesCatalogJsonp(term, country = "TW", limit = 25) {
+      return new Promise((resolve) => {
+        const cb = "_itCat_" + Date.now() + "_" + Math.floor(Math.random() * 99999);
+        const s = document.createElement("script");
+        const t = setTimeout(() => { clean(); resolve([]); }, 5000);
+        function clean() { clearTimeout(t); try { delete window[cb]; } catch (e) {} if (s.parentNode) s.parentNode.removeChild(s); }
+        window[cb] = (d) => {
+          clean();
+          resolve(Array.isArray(d?.results) ? d.results : []);
+        };
+        s.onerror = () => { clean(); resolve([]); };
+        s.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=${country}&limit=${limit}&callback=${cb}`;
+        document.head.appendChild(s);
+      });
+    }
+
+    function expandAiCloudQueries(kw, uniqueTokens, isWildcard) {
+      const lower = kw.toLowerCase();
+      if (isWildcard) {
+        return [
+          { term: "華語", country: "TW", limit: 20 },
+          { term: "周杰倫", country: "TW", limit: 20 },
+          { term: "YOASOBI", country: "JP", limit: 18 },
+          { term: "NewJeans", country: "TW", limit: 18 },
+          { term: "Taylor Swift", country: "US", limit: 20 }
+        ];
+      }
+      if (lower.includes("華語經典") || (uniqueTokens.includes("華語") && uniqueTokens.includes("經典"))) {
+        return [
+          { term: "周杰倫", country: "TW", limit: 20 },
+          { term: "林俊傑", country: "TW", limit: 20 },
+          { term: "五月天", country: "TW", limit: 18 },
+          { term: "陳奕迅", country: "TW", limit: 18 },
+          { term: "蔡依林", country: "TW", limit: 15 },
+          { term: "華語 經典", country: "TW", limit: 20 }
+        ];
+      }
+      if (lower.includes("女團") && (lower.includes("kpop") || lower.includes("k-pop") || lower.includes("韓"))) {
+        return [
+          { term: "NewJeans", country: "TW", limit: 18 },
+          { term: "aespa", country: "TW", limit: 18 },
+          { term: "BLACKPINK", country: "TW", limit: 18 },
+          { term: "TWICE", country: "TW", limit: 18 },
+          { term: "IVE", country: "TW", limit: 18 },
+          { term: "LE SSERAFIM", country: "TW", limit: 15 }
+        ];
+      }
+      if (lower.includes("動漫") || lower.includes("anime")) {
+        return [
+          { term: "YOASOBI", country: "JP", limit: 18 },
+          { term: "LiSA", country: "JP", limit: 18 },
+          { term: "米津玄師", country: "JP", limit: 18 },
+          { term: "Ado", country: "JP", limit: 18 },
+          { term: "Official髭男dism", country: "JP", limit: 15 },
+          { term: "動漫", country: "TW", limit: 20 }
+        ];
+      }
+      if (lower.includes("歐美") || (uniqueTokens.includes("歐美") && uniqueTokens.includes("流行"))) {
+        return [
+          { term: "Taylor Swift", country: "US", limit: 20 },
+          { term: "Bruno Mars", country: "US", limit: 18 },
+          { term: "Maroon 5", country: "US", limit: 18 },
+          { term: "Ed Sheeran", country: "US", limit: 18 },
+          { term: "Billie Eilish", country: "US", limit: 18 },
+          { term: "The Weeknd", country: "US", limit: 18 }
+        ];
+      }
+      if (lower.includes("失戀") || lower.includes("情歌") || lower.includes("抒情")) {
+        return [
+          { term: "周興哲", country: "TW", limit: 18 },
+          { term: "告五人", country: "TW", limit: 18 },
+          { term: "林宥嘉", country: "TW", limit: 18 },
+          { term: "梁靜茹", country: "TW", limit: 18 },
+          { term: "八三夭", country: "TW", limit: 15 },
+          { term: kw, country: "TW", limit: 20 }
+        ];
+      }
+      const hasKana = /[\u3040-\u30FF]/.test(kw);
+      const hasCJK = /[\u4E00-\u9FFF]/.test(kw);
+      const primaryCountry = hasKana ? "JP" : hasCJK ? "TW" : "US";
+      if (uniqueTokens.length >= 2 && uniqueTokens.length <= 4) {
+        return [
+          ...uniqueTokens.map(t => ({ term: t, country: primaryCountry, limit: 25 })),
+          { term: kw, country: primaryCountry, limit: 25 }
+        ];
+      }
+      const queries = [{ term: kw, country: primaryCountry, limit: 50 }];
+      if (primaryCountry === "TW") queries.push({ term: kw, country: "US", limit: 20 });
+      return queries;
+    }
+
     async function runAiSmartSearch(kwRaw) {
       const kw = (kwRaw || "").trim() || "全部隨機";
       state.aiKeyword = kw;
+      const mySeq = ++state.aiSearchSeq;
       const playedIds = getTodayPlayedIds();
 
       if (state.ytApiKey) {
@@ -1524,18 +1698,23 @@
           const queryTerm = (kw.includes("全部") || kw.includes("隨機")) ? "熱門流行歌曲 Official MV" : `${kw} Official MV`;
           const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&videoEmbeddable=true&maxResults=35&q=${encodeURIComponent(queryTerm)}&key=${encodeURIComponent(state.ytApiKey)}`;
           const res = await fetch(url);
+          if (mySeq !== state.aiSearchSeq) return;
           if (res.ok) {
             const data = await res.json();
             const decodeEnt = s => String(s || "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
-            const liveSongs = (data.items || []).map(item => ({
-              videoId: item.id.videoId,
-              title: decodeEnt(item.snippet.title),
-              artist: decodeEnt(item.snippet.channelTitle),
-              year: new Date(item.snippet.publishedAt).getFullYear(),
-              lang: "YouTube",
-              tags: [kw],
-              durationSec: 210
-            }));
+            const liveSongs = (data.items || []).map(item => {
+              const meta = formatYouTubeTrackMeta(decodeEnt(item.snippet.title), decodeEnt(item.snippet.channelTitle), item.id.videoId);
+              return {
+                videoId: item.id.videoId,
+                source: "youtube",
+                title: meta.title,
+                artist: meta.artist,
+                year: new Date(item.snippet.publishedAt).getFullYear(),
+                lang: meta.lang,
+                tags: [kw],
+                durationSec: 210
+              };
+            });
             const available = liveSongs.filter(s => !playedIds.has(s.videoId));
             state.aiMatchedPool = available;
             state.aiFilteredOutCount = liveSongs.length - available.length;
@@ -1546,12 +1725,13 @@
             return;
           } else {
             const errData = await res.json().catch(() => ({}));
-            showToast(`YouTube API 錯誤：${errData?.error?.message || res.status}，暫用內建曲庫`, "warn");
+            showToast(`YouTube API 錯誤：${errData?.error?.message || res.status}，改用免費全網曲庫`, "warn");
           }
         } catch (e) {
-          showToast("YouTube API 連線失敗，已切換為內建曲庫", "warn");
+          showToast("YouTube API 連線失敗，改用免費全網曲庫", "warn");
         }
       }
+
       // Semantic tokenizer: split spaces, punctuation, script boundaries, and known compound CJK terms (e.g. "華語經典" -> ["華語", "經典"])
       const SEMANTIC_TERMS = [
         "周杰倫", "林俊傑", "五月天", "鄧紫棋", "張惠妹", "陳奕迅", "蔡依林", "八三夭", "蕭煌奇", "林宥嘉",
@@ -1663,15 +1843,69 @@
       }
 
       scored.sort((a, b) => b.score - a.score);
-      const matched = scored.map(x => x.song);
+      const curatedMatched = scored.map(x => x.song);
 
-      const available = matched.filter(s => !playedIds.has(s.videoId));
+      // Show curated results immediately while expanding with free Apple Music / iTunes 0-ad catalog
+      const initialAvail = curatedMatched.filter(s => !playedIds.has(s.videoId));
+      state.aiMatchedPool = initialAvail;
+      state.aiFilteredOutCount = curatedMatched.length - initialAvail.length;
+      document.getElementById("aiReasoningText").textContent = `AI 正在免費全網曲庫擴充「${kw}」無廣告歌曲...`;
+      document.getElementById("aiMatchedBadge").textContent = `可用 ${initialAvail.length} 首 (擴充中...)`;
+      document.getElementById("aiFilteredBadge").textContent = `今日已過濾 ${state.aiFilteredOutCount} 首`;
+      document.getElementById("startGameBtn").disabled = initialAvail.length === 0 && state.sourceMode === "ai";
+
+      // Free iTunes Cloud Catalog Expansion (0 API Key, 0 Ads, 30s Official Previews)
+      const cloudQueries = expandAiCloudQueries(kw, uniqueTokens, isWildcard);
+      const allowJunk = /(伴奏|純音樂|instrumental|karaoke|卡拉|music box|8-bit|翻唱|cover)/i.test(kw);
+      const junkRe = /\b(karaoke|instrumental|ringtone|lullaby|8-bit|music box|backing track|tribute|originally performed by|in the style of)\b|(伴奏|卡拉ok|純音樂|水晶音樂|鈴聲|鋼琴版|演奏版)/i;
+
+      const batchResults = await Promise.all(
+        cloudQueries.map(q => fetchItunesCatalogJsonp(q.term, q.country, q.limit))
+      );
+      if (mySeq !== state.aiSearchSeq) return;
+
+      const normKey = (t, a) => `${String(t || "").toLowerCase().replace(/[\(（\[【].*?[\)）\]】]/g, "").replace(/[^\p{L}\p{N}]/gu, "")}__${String(a || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "").slice(0, 12)}`;
+      const seenKeys = new Set();
+      const merged = [];
+
+      for (const s of curatedMatched) {
+        seenKeys.add(normKey(s.title, s.artist));
+        merged.push(s);
+      }
+
+      // Interleave results across query batches for artist diversity
+      const maxLen = Math.max(0, ...batchResults.map(b => b.length));
+      for (let i = 0; i < maxLen; i++) {
+        for (const list of batchResults) {
+          const item = list[i];
+          if (!item || !item.previewUrl || !item.trackName || !item.artistName) continue;
+          if (!allowJunk && junkRe.test(`${item.trackName} ${item.collectionName || ""} ${item.artistName}`)) continue;
+          const cleanTitle = cleanItunesTrackTitle(item.trackName);
+          const key = normKey(cleanTitle, item.artistName);
+          if (seenKeys.has(key)) continue;
+          seenKeys.add(key);
+          merged.push({
+            videoId: `it_${item.trackId}`,
+            source: "itunes",
+            title: cleanTitle,
+            artist: item.artistName,
+            year: item.releaseDate ? new Date(item.releaseDate).getFullYear() : 2020,
+            lang: inferTrackLang(cleanTitle, item.artistName, ""),
+            tags: [kw, item.primaryGenreName || ""].filter(Boolean),
+            durationSec: Math.round((item.trackTimeMillis || 200000) / 1000),
+            artworkUrl: (item.artworkUrl100 || "").replace("100x100bb", "400x400bb"),
+            _cachedPreviewUrl: item.previewUrl
+          });
+        }
+      }
+
+      const available = merged.filter(s => !playedIds.has(s.videoId));
       state.aiMatchedPool = available;
-      state.aiFilteredOutCount = matched.length - available.length;
+      state.aiFilteredOutCount = merged.length - available.length;
 
       document.getElementById("aiReasoningText").textContent = isWildcard
-        ? `AI 全曲風隨機配題（共 ${CURATED_SONGS.length} 首曲庫）`
-        : `AI 語意拆解「${uniqueTokens.join(" + ")}」配對完成`;
+        ? `AI 全曲風免費雲端配題完成（共 ${merged.length} 首 · 0 廣告音源）`
+        : `AI 語意拆解「${uniqueTokens.join(" + ")}」已免費擴充至 ${merged.length} 首（0 廣告）`;
       document.getElementById("aiMatchedBadge").textContent = `可用 ${available.length} 首`;
       document.getElementById("aiFilteredBadge").textContent = `今日已過濾 ${state.aiFilteredOutCount} 首`;
       document.getElementById("startGameBtn").disabled = available.length === 0 && state.sourceMode === "ai";
@@ -1768,6 +2002,94 @@
       return true;
     }
 
+    function renderYtCustomPoolSummary(scanningText = "") {
+      const countEl = document.getElementById("ytCustomCount");
+      const listEl = document.getElementById("ytCustomList");
+      const startBtn = document.getElementById("startGameBtn");
+      if (countEl) countEl.textContent = state.ytCustomPool.length;
+      if (startBtn && state.sourceMode === "youtube") {
+        startBtn.disabled = state.ytCustomPool.length === 0;
+      }
+      if (!listEl) return;
+      if (state.ytCustomPool.length === 0) {
+        listEl.innerHTML = "";
+        return;
+      }
+      const zeroAdCount = state.ytCustomPool.filter(s => !!s._cachedPreviewUrl).length;
+      const ytOnlyCount = state.ytCustomPool.filter(s => s._cachedPreviewUrl === null).length;
+      const pendingCount = state.ytCustomPool.length - zeroAdCount - ytOnlyCount;
+
+      const statusLine = scanningText
+        ? `<div class="text-[11px] text-cyan-300 mt-1">⏳ ${escapeHtml(scanningText)}</div>`
+        : `<div class="flex flex-wrap items-center gap-2 mt-1.5 text-[11px]">
+             <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">🚫 0 廣告純音訊：${zeroAdCount} 首</span>
+             ${ytOnlyCount > 0 ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">⚠️ 僅 YT 原片（可能有廣告）：${ytOnlyCount} 首</span>` : ""}
+             ${pendingCount > 0 ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">待轉檔：${pendingCount} 首</span>` : ""}
+           </div>`;
+
+      const removeAdBtn = (!scanningText && ytOnlyCount > 0 && zeroAdCount > 0)
+        ? `<button id="removeYtAdRiskBtn" type="button" class="mt-2 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px]">🧹 一鍵移除可能有廣告的曲目（保留 ${zeroAdCount} 首 0 廣告）</button>`
+        : "";
+
+      listEl.innerHTML = `<div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold">
+        <div class="flex items-center justify-between gap-2">
+          <span>✓ 已載入 ${state.ytCustomPool.length} 首 YouTube 題目（歌名已隱藏防劇透）</span>
+          <button id="clearYtPoolBtn" type="button" class="text-slate-400 hover:text-rose-400 underline shrink-0">清空重選</button>
+        </div>
+        ${statusLine}
+        ${removeAdBtn}
+      </div>`;
+
+      const clr = document.getElementById("clearYtPoolBtn");
+      if (clr) clr.addEventListener("click", () => {
+        state.ytCustomPool = [];
+        renderYtCustomPoolSummary();
+      });
+      const remAd = document.getElementById("removeYtAdRiskBtn");
+      if (remAd) remAd.addEventListener("click", () => {
+        const before = state.ytCustomPool.length;
+        state.ytCustomPool = state.ytCustomPool.filter(s => !!s._cachedPreviewUrl);
+        renderYtCustomPoolSummary();
+        showToast(`已移除 ${before - state.ytCustomPool.length} 首可能有廣告的曲目，保留 ${state.ytCustomPool.length} 首 0 廣告純音訊！`, "success");
+      });
+    }
+
+    async function scanYtPoolForZeroAd() {
+      const targets = state.ytCustomPool.filter(s => s._needsOembed || s._cachedPreviewUrl === undefined);
+      if (targets.length === 0) {
+        renderYtCustomPoolSummary();
+        return;
+      }
+      const total = Math.min(targets.length, 40);
+      const slice = targets.slice(0, total);
+      let done = 0;
+      renderYtCustomPoolSummary(`正在辨識歌名並轉換 0 廣告純音訊 (0 / ${total})...`);
+      const CONCURRENCY = 6;
+      for (let i = 0; i < slice.length; i += CONCURRENCY) {
+        const batch = slice.slice(i, i + CONCURRENCY);
+        await Promise.all(batch.map(async (s) => {
+          if (s._needsOembed) {
+            try {
+              const r = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent("https://www.youtube.com/watch?v=" + s.videoId)}&format=json`);
+              if (r.ok) {
+                const d = await r.json();
+                const meta = formatYouTubeTrackMeta(d.title || s.title, d.author_name || s.artist, s.videoId);
+                s.title = meta.title;
+                s.artist = meta.artist;
+                s.lang = meta.lang;
+              }
+            } catch (e) {}
+            s._needsOembed = false;
+          }
+          await resolveZeroAdPreview(s);
+          done++;
+        }));
+        if (state.ytCustomPool.length === 0) return;
+        renderYtCustomPoolSummary(`正在辨識歌名並轉換 0 廣告純音訊 (${done} / ${total})...`);
+      }
+      renderYtCustomPoolSummary();
+    }
+
     async function parseAndAddYouTubeUrls() {
       const lines = document.getElementById("ytUrlInput").value.split(/\n+/).map(l => l.trim()).filter(Boolean);
       if (lines.length === 0) { showToast("請先貼上 YouTube 網址或播放清單連結", "warn"); return; }
@@ -1785,7 +2107,7 @@
             const fresh = apiItems.filter(it => !playedIds.has(it.videoId) && !state.ytCustomPool.some(s => s.videoId === it.videoId));
             fresh.forEach(it => {
               const meta = formatYouTubeTrackMeta(it.title, it.artist, it.videoId);
-              state.ytCustomPool.push({ videoId: it.videoId, title: meta.title, artist: meta.artist, year: 2026, lang: meta.lang, tags: ["YouTube"], durationSec: 200 });
+              state.ytCustomPool.push({ videoId: it.videoId, source: "youtube", title: meta.title, artist: meta.artist, year: 2026, lang: meta.lang, tags: ["YouTube"], durationSec: 200 });
             });
             added += fresh.length;
             continue;
@@ -1797,7 +2119,7 @@
           }
           const unplayedIds = ids.filter(id => !playedIds.has(id) && !state.ytCustomPool.some(s => s.videoId === id));
           unplayedIds.forEach(vid => {
-            state.ytCustomPool.push({ videoId: vid, title: `YouTube 歌曲 (${vid})`, artist: "YouTube", year: 2026, lang: "YouTube", tags: ["YouTube"], durationSec: 200, _needsOembed: true });
+            state.ytCustomPool.push({ videoId: vid, source: "youtube", title: `YouTube 歌曲 (${vid})`, artist: "YouTube", year: 2026, lang: "YouTube", tags: ["YouTube"], durationSec: 200, _needsOembed: true });
           });
           added += unplayedIds.length;
         } else if (vidMatch) {
@@ -1805,22 +2127,11 @@
         }
       }
 
-      document.getElementById("ytCustomCount").textContent = state.ytCustomPool.length;
-      document.getElementById("ytCustomList").innerHTML = state.ytCustomPool.length > 0
-        ? `<div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold flex items-center justify-between gap-2">
-             <span>✓ 已載入 ${state.ytCustomPool.length} 首 YouTube 題目（歌名已隱藏防劇透）</span>
-             <button id="clearYtPoolBtn" class="text-slate-400 hover:text-rose-400 underline shrink-0">清空重選</button>
-           </div>`
-        : "";
-      const clr = document.getElementById("clearYtPoolBtn");
-      if (clr) clr.addEventListener("click", () => {
-        state.ytCustomPool = [];
-        document.getElementById("ytCustomCount").textContent = "0";
-        document.getElementById("ytCustomList").innerHTML = "";
-        document.getElementById("startGameBtn").disabled = state.sourceMode === "youtube";
-      });
-      document.getElementById("startGameBtn").disabled = state.sourceMode === "youtube" && state.ytCustomPool.length === 0;
-      if (added > 0) showToast(`已成功加入 ${added} 首 YouTube 歌曲！`, "success");
+      renderYtCustomPoolSummary();
+      if (added > 0) {
+        showToast(`已加入 ${added} 首 YouTube 歌曲，正在自動轉為 0 廣告試聽...`, "success");
+        await scanYtPoolForZeroAd();
+      }
     }
 
     // =========================================================
@@ -1839,33 +2150,43 @@
     }
 
     function parseYouTubeMusicTitle(rawTitle, channelName) {
-      let t = String(rawTitle || "");
-      // Extract quoted/bracketed song title if present (e.g. 'Rich Man', "Chk Chk Boom", 【江南】)
-      const quoted = t.match(/['"「『《【]([^'"」』》】]{2,40})['"」』》】]/);
-      let cleanTitle = quoted ? quoted[1] : t;
-      if (!quoted && t.includes(" - ")) {
+      let t = String(rawTitle || "").replace(/[｜|].*$/, "").trim();
+      const quoted = t.match(/['"「『《【\[]([^'"」』》】\]]{1,45})['"」』》】\]]/);
+      const isBracketNoise = quoted && /^(official|mv|m\/v|hd|4k|1080p|live|audio|lyrics?|高音質|動態歌詞|純享版|完整版|中字|中日字幕)/i.test(quoted[1].trim());
+      let cleanTitle = (quoted && !isBracketNoise) ? quoted[1] : t;
+      if ((!quoted || isBracketNoise) && t.includes(" - ")) {
         cleanTitle = t.split(" - ").slice(1).join(" - ");
       }
       cleanTitle = cleanTitle
         .replace(/\s*\/\s*(THE FIRST TAKE|OFFICIAL.*|MV|M\/V).*$/i, "")
-        .replace(/\b(official|music\s*video|m\/v|mv|lyric\s*video|audio|live|ver\.?|performance|teaser|hd|4k)\b/gi, " ")
-        .replace(/(官方完整版|完整版|官方版|歌詞版|現場版)/g, " ")
-        .replace(/\(.*?\)|\[.*?\]/g, " ")
+        .replace(/\b(official|music\s*video|m\/v|mv|lyric\s*video|lyrics?|audio|live|ver\.?|version|performance|teaser|hd|4k|1080p|full\s*ver\.?|feat\.?.*|ft\.?.*)\b/gi, " ")
+        .replace(/(官方完整版|完整版|官方版|歌詞版|動態歌詞|高音質|純享版|現場版|特別演出[:：]?[^】》」)]*)/g, " ")
+        .replace(/\(.*?\)|（.*?）|\[.*?\]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
 
       let cleanArtist = "";
       if (t.includes(" - ")) {
-        cleanArtist = t.split(" - ")[0].replace(/\(.*?\)/g, "").trim();
-      } else if (quoted && t.indexOf(quoted[0]) > 1) {
-        cleanArtist = t.slice(0, t.indexOf(quoted[0])).replace(/\(.*?\)/g, "").trim();
+        cleanArtist = t.split(" - ")[0].replace(/\(.*?\)|（.*?）|\[.*?\]/g, "").trim();
+      } else if (quoted && !isBracketNoise && t.indexOf(quoted[0]) > 1) {
+        cleanArtist = t.slice(0, t.indexOf(quoted[0])).replace(/\(.*?\)|（.*?）|\[.*?\]/g, "").trim();
       } else {
         const ch = String(channelName || "").replace(/VEVO|Official|Topic|- 精選/gi, "").trim();
-        if (!/^(SMTOWN|HYBE LABELS|JYP Entertainment|YG ENTERTAINMENT|相信音樂|太合音樂|THE FIRST TAKE|YouTube)/i.test(ch)) {
+        if (!/^(SMTOWN|HYBE LABELS|JYP Entertainment|YG ENTERTAINMENT|相信音樂|太合音樂|THE FIRST TAKE|YouTube|滾石唱片|福茂唱片|華研國際|索尼音樂|環球音樂)/i.test(ch)) {
           cleanArtist = ch;
         }
       }
-      return { cleanTitle: cleanTitle || t, cleanArtist };
+      cleanArtist = cleanArtist.replace(/\b(feat\.?|ft\.?|x|&)\b.*$/i, "").replace(/\s+/g, " ").trim();
+
+      // Split bilingual titles/artists (e.g. "告白氣球 Love Confession" -> cjk: "告白氣球", en: "Love Confession")
+      const extractCjk = s => (String(s || "").match(/[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]+/g) || []).join(" ").trim();
+      const extractEn = s => (String(s || "").match(/[A-Za-z0-9][A-Za-z0-9'&.\-\s]{1,}/g) || []).join(" ").replace(/\s+/g, " ").trim();
+      const cjkTitle = extractCjk(cleanTitle);
+      const enTitle = extractEn(cleanTitle);
+      const cjkArtist = extractCjk(cleanArtist);
+      const enArtist = extractEn(cleanArtist);
+
+      return { cleanTitle: cleanTitle || t, cleanArtist, cjkTitle, enTitle, cjkArtist, enArtist };
     }
 
     function inferTrackLang(title, artist, videoId) {
@@ -1890,64 +2211,149 @@
       return { title, artist, lang: inferTrackLang(title, artist, videoId) };
     }
 
-    function isTitleMatch(trackName, expectedTitle) {
-      if (!trackName || !expectedTitle) return false;
-      const norm = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    function isTitleMatch(trackName, expectedVariants) {
+      if (!trackName || !expectedVariants) return false;
+      const list = Array.isArray(expectedVariants) ? expectedVariants.filter(Boolean) : [expectedVariants];
+      const norm = s => String(s || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
       const a = norm(trackName);
-      const tokens = expectedTitle.toLowerCase().split(/[\s()\[\]【】\/-]+/).map(norm).filter(t => t.length >= 2);
-      if (tokens.length === 0) return a.includes(norm(expectedTitle));
-      return tokens.some(t => a.includes(t));
+      if (!a) return false;
+      for (const expectedTitle of list) {
+        const expNorm = norm(expectedTitle);
+        if (!expNorm) continue;
+        if (a === expNorm || a.includes(expNorm) || (expNorm.length >= 2 && expNorm.includes(a))) return true;
+        const tokens = String(expectedTitle).toLowerCase().split(/[\s()\[\]【】\/-]+/).map(norm).filter(t => t.length >= 2);
+        if (tokens.some(t => a.includes(t))) return true;
+      }
+      return false;
     }
 
-    function fetchItunesPreviewJsonp(term, expectedTitle, country = "TW") {
+    function fetchItunesPreviewJsonp(term, expectedVariants, country = "TW") {
       return new Promise((resolve) => {
-        const cb = "_itCb_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+        if (!term || !term.trim()) { resolve(null); return; }
+        const cb = "_itCb_" + Date.now() + "_" + Math.floor(Math.random() * 99999);
         const s = document.createElement("script");
-        const t = setTimeout(() => { clean(); resolve(null); }, 4000);
+        const t = setTimeout(() => { clean(); resolve(null); }, 4200);
         function clean() { clearTimeout(t); try { delete window[cb]; } catch (e) {} if (s.parentNode) s.parentNode.removeChild(s); }
         window[cb] = (d) => {
           clean();
-          const h = (d && d.results || []).find(r => r.previewUrl && isTitleMatch(r.trackName, expectedTitle));
-          resolve(h ? h.previewUrl : null);
+          const h = (d && d.results || []).find(r => r.previewUrl && isTitleMatch(r.trackName, expectedVariants));
+          resolve(h ? { previewUrl: h.previewUrl, artworkUrl: (h.artworkUrl100 || "").replace("100x100bb", "400x400bb") } : null);
         };
         s.onerror = () => { clean(); resolve(null); };
-        s.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=${country}&limit=5&callback=${cb}`;
+        s.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=${country}&limit=6&callback=${cb}`;
         document.head.appendChild(s);
       });
     }
 
-    function fetchDeezerPreviewJsonp(term, expectedTitle) {
+    function fetchDeezerPreviewJsonp(term, expectedVariants) {
       return new Promise((resolve) => {
-        const cb = "_dzCb_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+        if (!term || !term.trim()) { resolve(null); return; }
+        const cb = "_dzCb_" + Date.now() + "_" + Math.floor(Math.random() * 99999);
         const s = document.createElement("script");
-        const t = setTimeout(() => { clean(); resolve(null); }, 4000);
+        const t = setTimeout(() => { clean(); resolve(null); }, 4200);
         function clean() { clearTimeout(t); try { delete window[cb]; } catch (e) {} if (s.parentNode) s.parentNode.removeChild(s); }
         window[cb] = (d) => {
           clean();
-          const h = (d && d.data || []).find(r => r.preview && isTitleMatch(r.title, expectedTitle));
-          resolve(h ? h.preview : null);
+          const h = (d && d.data || []).find(r => r.preview && isTitleMatch(r.title, expectedVariants));
+          resolve(h ? { previewUrl: h.preview, artworkUrl: h.album?.cover_medium || "" } : null);
         };
         s.onerror = () => { clean(); resolve(null); };
-        s.src = `https://api.deezer.com/search?q=${encodeURIComponent(term)}&limit=5&output=jsonp&callback=${cb}`;
+        s.src = `https://api.deezer.com/search?q=${encodeURIComponent(term)}&limit=6&output=jsonp&callback=${cb}`;
         document.head.appendChild(s);
       });
     }
 
     async function resolveZeroAdPreview(song) {
       if (song._cachedPreviewUrl !== undefined) return song._cachedPreviewUrl;
-      const { cleanTitle, cleanArtist } = parseYouTubeMusicTitle(song.title, song.artist);
-      const searchTerm = `${cleanArtist} ${cleanTitle}`.trim();
-      let url = await fetchItunesPreviewJsonp(searchTerm, cleanTitle, "TW");
-      if (!url) url = await fetchItunesPreviewJsonp(searchTerm, cleanTitle, "US");
-      if (!url) url = await fetchDeezerPreviewJsonp(searchTerm, cleanTitle);
-      if (!url && cleanTitle) url = await fetchItunesPreviewJsonp(cleanTitle, cleanTitle, "US");
-      if (!url && cleanTitle) url = await fetchDeezerPreviewJsonp(cleanTitle, cleanTitle);
-      song._cachedPreviewUrl = url || null;
+      if (!song || !song.title || /^YouTube 歌曲\s*\(/.test(song.title) || song.title.trim() === "YouTube 歌曲") {
+        song._cachedPreviewUrl = null;
+        return null;
+      }
+      const parsed = parseYouTubeMusicTitle(song.title, song.artist);
+      const variants = [parsed.cleanTitle, parsed.cjkTitle, parsed.enTitle].filter(Boolean);
+      const fullText = `${song.title || ""} ${song.artist || ""}`;
+      const isJp = /[\u3040-\u30FF]/.test(fullText) || song.lang === "日語";
+      const isKr = /[\uAC00-\uD7AF]/.test(fullText) || song.lang === "韓語";
+      const primaryCountry = isJp ? "JP" : isKr ? "TW" : /[\u4E00-\u9FFF]/.test(fullText) ? "TW" : "US";
+
+      const attempts = [];
+      const addAttempt = (term, country) => {
+        const clean = String(term || "").replace(/\s+/g, " ").trim();
+        if (!clean) return;
+        const key = `${country}:${clean.toLowerCase()}`;
+        if (!attempts.some(a => a.key === key)) attempts.push({ key, term: clean, country });
+      };
+
+      // Prioritize concise CJK/native queries (solves bilingual YT titles like "周杰倫 Jay Chou 告白氣球 Love Confession")
+      if (parsed.cjkArtist && parsed.cjkTitle) addAttempt(`${parsed.cjkArtist} ${parsed.cjkTitle}`, primaryCountry);
+      if (parsed.cleanArtist && parsed.cjkTitle) addAttempt(`${parsed.cleanArtist} ${parsed.cjkTitle}`, primaryCountry);
+      if (parsed.cjkTitle) addAttempt(parsed.cjkTitle, primaryCountry);
+      if (parsed.cleanArtist && parsed.cleanTitle) addAttempt(`${parsed.cleanArtist} ${parsed.cleanTitle}`, primaryCountry);
+      if (parsed.enArtist && parsed.enTitle) addAttempt(`${parsed.enArtist} ${parsed.enTitle}`, "US");
+      if (parsed.cleanTitle) addAttempt(parsed.cleanTitle, primaryCountry === "US" ? "TW" : "US");
+      if (parsed.enTitle && parsed.enTitle.length >= 3) addAttempt(parsed.enTitle, "US");
+      if (isJp && parsed.cleanTitle) addAttempt(`${parsed.cleanArtist} ${parsed.cleanTitle}`, "TW");
+
+      let hit = null;
+      for (const att of attempts.slice(0, 6)) {
+        hit = await fetchItunesPreviewJsonp(att.term, variants, att.country);
+        if (hit) break;
+      }
+      if (!hit) {
+        const dzTerm = `${parsed.cjkArtist || parsed.cleanArtist} ${parsed.cjkTitle || parsed.cleanTitle}`.trim();
+        hit = await fetchDeezerPreviewJsonp(dzTerm, variants);
+      }
+      if (!hit && (parsed.cjkTitle || parsed.enTitle)) {
+        hit = await fetchDeezerPreviewJsonp(parsed.cjkTitle || parsed.enTitle, variants);
+      }
+
+      song._cachedPreviewUrl = hit ? hit.previewUrl : null;
+      if (hit && hit.artworkUrl && !song.artworkUrl) song.artworkUrl = hit.artworkUrl;
       return song._cachedPreviewUrl;
+    }
+
+    function startYtAdMonitor(song) {
+      stopYtAdMonitor();
+      if (!isYouTubeSong(song) || !state.ytPlayer) return;
+      state.ytAdMonitorId = setInterval(() => {
+        if (!state.isPlaying || state.roundPhase !== "guessing" || !state.ytPlayer) return;
+        try {
+          const vd = typeof state.ytPlayer.getVideoData === "function" ? state.ytPlayer.getVideoData() : null;
+          const curTime = typeof state.ytPlayer.getCurrentTime === "function" ? state.ytPlayer.getCurrentTime() : 0;
+          const dur = typeof state.ytPlayer.getDuration === "function" ? state.ytPlayer.getDuration() : 0;
+          const pState = typeof state.ytPlayer.getPlayerState === "function" ? state.ytPlayer.getPlayerState() : -1;
+
+          const videoMismatch = !!(vd && vd.video_id && vd.video_id !== song.videoId);
+          const preRollSignature = pState === 1 && state.ytStartSeconds >= 20 && curTime > 0 && curTime < (state.ytStartSeconds - 5) && dur > 0 && dur <= 65;
+          const adDetected = videoMismatch || preRollSignature;
+
+          if (adDetected && !state.isAdPlaying) {
+            state.isAdPlaying = true;
+            const alertBar = document.getElementById("ytAdAlertBar");
+            if (alertBar) alertBar.classList.remove("hidden");
+            const statusEl = document.getElementById("playerStatusText");
+            if (statusEl) statusEl.textContent = "📢 偵測到廣告中（計時已自動暫停）";
+            showToast("偵測到 YouTube 廣告，已自動暫停猜歌倒數！", "warn");
+          } else if (!adDetected && state.isAdPlaying && !state.adPeekActive && pState === 1) {
+            state.isAdPlaying = false;
+            const alertBar = document.getElementById("ytAdAlertBar");
+            if (alertBar) alertBar.classList.add("hidden");
+            const statusEl = document.getElementById("playerStatusText");
+            if (statusEl) statusEl.textContent = "盲聽播放中...";
+            showToast("廣告結束，已自動恢復盲聽倒數！", "success");
+          } else if (!adDetected && state.adPeekActive && pState === 1 && curTime >= (state.ytStartSeconds - 4)) {
+            setAdPeekMode(false);
+            showToast("廣告已略過，自動恢復盲聽遮罩！", "success");
+          }
+        } catch (e) {}
+      }, 300);
     }
 
     async function loadAudioForRound(song) {
       state.activePreviewUrl = null;
+      stopYtAdMonitor();
+      const adHelper = document.getElementById("ytFallbackAdHelper");
+      if (adHelper) adHelper.classList.add("hidden");
       const audio = document.getElementById("audioPreviewPlayer");
       audio.pause();
       audio.removeAttribute("src");
@@ -1967,17 +2373,19 @@
 
       if (state.gameQueue[state.currentIndex]?.videoId !== song.videoId) return;
 
-      if (state.preferNoAdAudio && state.activePreviewUrl) {
+      if ((state.preferNoAdAudio && state.activePreviewUrl) || (!isYouTubeSong(song) && state.activePreviewUrl)) {
         // Clear any previous YouTube iframe so stale video IDs or iframe titles cannot leak during blindfold
         clearGuessYtPlayer();
-        setAudioBadge("🚫 已轉為 iTunes 無廣告試聽 ✓（0 廣告秒播）", "ok");
+        setAudioBadge("🚫 已啟用 iTunes / Deezer 無廣告試聽 ✓（0 廣告秒播）", "ok");
         return;
       }
 
-      if (window.YT && window.YT.Player) {
+      if (isYouTubeSong(song) && window.YT && window.YT.Player) {
         state.ytEmbedFailed = false;
+        state.ytStartSeconds = 30;
+        if (adHelper) adHelper.classList.remove("hidden");
         if (state.ytPlayer && typeof state.ytPlayer.loadVideoById === "function") {
-          state.ytPlayer.loadVideoById({ videoId: song.videoId, startSeconds: 30 });
+          state.ytPlayer.loadVideoById({ videoId: song.videoId, startSeconds: state.ytStartSeconds });
           state.ytPlayer.pauseVideo();
           sanitizeYtIframe(state.ytPlayer, true);
           applyMuteState();
@@ -1985,7 +2393,7 @@
           document.getElementById("ytPlayerWrapper").innerHTML = `<div id="ytPlayerMount"></div>`;
           state.ytPlayer = new YT.Player("ytPlayerMount", {
             width: "100%", height: "100%", videoId: song.videoId,
-            playerVars: { autoplay: 0, controls: 1, rel: 0, start: 30 },
+            playerVars: { autoplay: 0, controls: 1, rel: 0, start: state.ytStartSeconds },
             events: {
               onReady: (ev) => {
                 sanitizeYtIframe(ev.target, true);
@@ -1997,18 +2405,18 @@
               onError: () => {
                 state.ytEmbedFailed = true;
                 if (!state.activePreviewUrl) {
-                  setAudioBadge("⚠️ 此首 YT 影片禁止外部嵌入且無試聽檔，請點揭曉跳下一題", "warn");
+                  setAudioBadge("⚠️ 此首 YT 影片禁止外部嵌入且無試聽檔，請點跳過換下一題", "warn");
                 }
               }
             }
           });
         }
-        setAudioBadge("YouTube 原曲音源就緒 ✓（未找到試聽，可能有廣告）", "neutral");
+        setAudioBadge("⚠️ YouTube 原片音源（未找到試聽，已開啟廣告偵測與暫停計時）", "warn");
       } else if (state.activePreviewUrl) {
         clearGuessYtPlayer();
-        setAudioBadge("🚫 已轉為 iTunes 無廣告試聽 ✓", "ok");
+        setAudioBadge("🚫 已啟用無廣告試聽 ✓", "ok");
       } else {
-        setAudioBadge("正在載入 YouTube 音源...", "neutral");
+        setAudioBadge("⚠️ 找不到可播放音訊，請點跳過換下一題", "warn");
       }
     }
 
@@ -2108,11 +2516,16 @@
       state.roomPlayers.forEach(p => { p.answeredThisRound = false; });
 
       const song = state.gameQueue[idx];
+      const normTitleKey = s => String(s?.title || "").toLowerCase().replace(/[\(（\[【].*?[\)）\]】]/g, "").replace(/[^\p{L}\p{N}]/gu, "");
       const seenCand = new Set([song.videoId]);
+      const seenTitles = new Set([normTitleKey(song)]);
       const allCand = [];
-      for (const s of [...state.gameQueue, ...CURATED_SONGS]) {
+      for (const s of [...state.gameQueue, ...state.aiMatchedPool, ...CURATED_SONGS]) {
         if (!s || !s.videoId || s._needsOembed || seenCand.has(s.videoId)) continue;
+        const tk = normTitleKey(s);
+        if (tk && seenTitles.has(tk)) continue;
         seenCand.add(s.videoId);
+        if (tk) seenTitles.add(tk);
         allCand.push(s);
       }
       const prevPlayedVids = new Set(state.gameQueue.slice(0, idx).map(s => s.videoId));
@@ -2168,6 +2581,9 @@
           roundIndex: idx,
           totalRounds: state.gameQueue.length,
           videoId: song.videoId,
+          source: song.source || "youtube",
+          previewUrl: song._cachedPreviewUrl || null,
+          artworkUrl: song.artworkUrl || "",
           choices,
           clipLength: state.clipLength,
           players: state.roomPlayers
@@ -2253,18 +2669,24 @@
         revealEarlyBtn.disabled = true;
       }
       document.getElementById("answerRevealCard").classList.remove("hidden");
-      document.getElementById("revealThumb").src = `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg`;
+      const isYt = isYouTubeSong(song);
+      const thumbUrl = song.artworkUrl || (isYt ? `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg` : "");
+      document.getElementById("revealThumb").src = thumbUrl;
       document.getElementById("revealTitle").textContent = song.title;
       document.getElementById("revealArtist").textContent = song.artist;
-      document.getElementById("revealYtLink").href = `https://www.youtube.com/watch?v=${song.videoId}`;
+      const ytLinkEl = document.getElementById("revealYtLink");
+      ytLinkEl.href = isYt
+        ? `https://www.youtube.com/watch?v=${song.videoId}`
+        : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${song.artist} ${song.title}`)}`;
+      ytLinkEl.textContent = isYt ? "YouTube 原片" : "YouTube 搜尋原片";
       document.getElementById("nextRoundBtn").querySelector("span").textContent =
         state.currentIndex + 1 >= state.gameQueue.length ? "查看最終戰績" : "下一題";
 
       highlightCorrectChoice(song.videoId);
       renderLiveScoreStrip();
 
-      // Load YouTube player cleanly after reveal if it was deferred during zero-ad blindfold
-      if (!state.ytPlayer && window.YT && window.YT.Player && song?.videoId) {
+      // Load YouTube player for YT tracks, or rich album art display for iTunes cloud tracks
+      if (isYt && !state.ytPlayer && window.YT && window.YT.Player && song?.videoId) {
         document.getElementById("ytPlayerWrapper").innerHTML = `<div id="ytPlayerMount"></div>`;
         state.ytPlayer = new YT.Player("ytPlayerMount", {
           width: "100%", height: "100%", videoId: song.videoId,
@@ -2276,6 +2698,22 @@
             }
           }
         });
+      } else if (!isYt) {
+        clearGuessYtPlayer();
+        const wrap = document.getElementById("ytPlayerWrapper");
+        if (wrap) {
+          wrap.innerHTML = `<div class="w-full h-full relative flex items-center justify-center bg-slate-950 overflow-hidden">
+            ${thumbUrl ? `<img src="${escapeHtml(thumbUrl)}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-25 blur-xl scale-110" />` : ""}
+            <div class="relative z-10 flex items-center gap-4 px-5 py-3 rounded-2xl bg-slate-900/75 border border-white/10 backdrop-blur-md max-w-[90%]">
+              ${thumbUrl ? `<img src="${escapeHtml(thumbUrl)}" alt="專輯封面" class="w-20 h-20 rounded-xl object-cover shadow-lg border border-white/15 shrink-0" />` : ""}
+              <div class="text-left min-w-0">
+                <div class="text-[11px] font-bold text-emerald-300 mb-0.5">🎵 Apple Music / iTunes 無廣告音源</div>
+                <div class="text-base font-extrabold text-white truncate">${escapeHtml(song.title)}</div>
+                <div class="text-xs text-slate-300 truncate">${escapeHtml(song.artist)}</div>
+              </div>
+            </div>
+          </div>`;
+        }
       }
 
       if (state.role === "party") {
@@ -2551,14 +2989,18 @@
 
       window.startLocalClipPlayback = function (shouldBroadcast = true) {
         const audio = document.getElementById("audioPreviewPlayer");
+        const song = state.gameQueue[state.currentIndex];
         if (state.clipSecondsLeft <= 0) state.clipSecondsLeft = state.clipLength;
         state.isPlaying = true;
+        let usingYoutube = false;
         if (state.preferNoAdAudio && state.activePreviewUrl && audio) {
           audio.muted = !!state.muted;
           audio.currentTime = 0;
           audio.play().catch(() => showToast("請點一下播放鍵以啟動本機音訊", "warn"));
         } else if (!state.ytEmbedFailed && state.ytPlayer?.playVideo) {
+          usingYoutube = true;
           try { applyMuteState(); state.ytPlayer.playVideo(); } catch (e) {}
+          if (song) startYtAdMonitor(song);
         } else if (state.activePreviewUrl && audio) {
           audio.muted = !!state.muted;
           audio.currentTime = 0;
@@ -2567,18 +3009,21 @@
           showToast(state.ytEmbedFailed ? "此首受版權限制無法播放，請直接揭曉跳下一題" : "音源載入中，請稍候再點一次播放", "warn");
         }
         document.getElementById("eqVisualizer").classList.remove("eq-paused");
-        document.getElementById("playerStatusText").textContent = "盲聽播放中...";
+        document.getElementById("playerStatusText").textContent = state.isAdPlaying ? "📢 偵測到廣告中（計時已自動暫停）" : "盲聽播放中...";
         document.getElementById("playClipLabel").innerHTML = `暫停 (<span id="clipSecondsLeft">${state.clipSecondsLeft}</span>s)`;
         if (shouldBroadcast && state.role === "host") {
           broadcastToGuests({ type: "PLAY_SYNC", roundIndex: state.currentIndex, secondsLeft: state.clipSecondsLeft });
         }
         clearInterval(state.clipTimerId);
         state.clipTimerId = setInterval(() => {
+          // Freeze countdown automatically while a YouTube ad is playing or in ad-skip peek mode
+          if (usingYoutube && (state.isAdPlaying || state.adPeekActive)) return;
           state.clipSecondsLeft--;
           const el = document.getElementById("clipSecondsLeft");
           if (el) el.textContent = Math.max(0, state.clipSecondsLeft);
           if (state.clipSecondsLeft <= 0) {
             clearInterval(state.clipTimerId);
+            stopYtAdMonitor();
             state.isPlaying = false;
             if (audio) audio.pause();
             if (state.ytPlayer?.pauseVideo) { try { state.ytPlayer.pauseVideo(); } catch (e) {} }
@@ -2588,6 +3033,23 @@
           }
         }, 1000);
       };
+
+      const skipAdTrackHandler = () => {
+        if (state.roundPhase !== "guessing") return;
+        stopAllMedia();
+        showToast("已跳過這首廣告曲，切換下一題！", "info");
+        if (state.currentIndex + 1 >= state.gameQueue.length) {
+          if (state.role === "host") broadcastToGuests({ type: "GAME_OVER", players: state.roomPlayers });
+          showResultsScreen();
+        } else {
+          loadHostRound(state.currentIndex + 1);
+        }
+      };
+      document.getElementById("toggleAdPeekBtn").addEventListener("click", () => setAdPeekMode(true));
+      document.getElementById("manualAdPeekBtn").addEventListener("click", () => setAdPeekMode(true));
+      document.getElementById("restoreBlindfoldBtn").addEventListener("click", () => setAdPeekMode(false));
+      document.getElementById("skipAdSongBtn").addEventListener("click", skipAdTrackHandler);
+      document.getElementById("manualSkipAdSongBtn").addEventListener("click", skipAdTrackHandler);
 
       document.getElementById("playClipBtn").addEventListener("click", () => {
         if (state.isPlaying) {
