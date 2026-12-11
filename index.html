@@ -75,7 +75,7 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-08 11:32</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-11 10:15</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
@@ -109,7 +109,7 @@
           <span class="text-slate-400">·</span>
           <span>今日已玩 <strong id="headerPlayedCount" class="text-emerald-300">0</strong> 首</span>
         </button>
-        <button id="toggleMuteBtn" class="p-2 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-300 transition-colors" title="切換音效">
+        <button id="toggleMuteBtn" type="button" aria-pressed="false" class="p-2 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-300 transition-colors" title="切換音效（目前開啟）">
           <i id="muteIcon" data-lucide="volume-2" class="w-4 h-4"></i>
         </button>
         <button id="globalRefreshBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-slate-200 transition-colors" title="重新整理網頁">
@@ -122,7 +122,7 @@
   </header>
 
   <!-- Toast Container -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-20 right-4 z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
   <!-- Main -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
@@ -167,7 +167,7 @@
             <p class="text-xs text-slate-400 leading-relaxed">輸入房主提供的 6 位數房號，免註冊即可加入房間，在自己手機上同步看題與搶答計分。</p>
           </div>
           <div class="space-y-2.5">
-            <input id="joinRoomCodeInput" type="text" maxlength="6" inputmode="numeric" placeholder="輸入 6 位數房號（如：482910）" class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 font-mono tracking-widest text-center focus:outline-none focus:border-cyan-400" />
+            <input id="joinRoomCodeInput" type="text" maxlength="6" inputmode="numeric" placeholder="6 位數房號（例 482910）" class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 placeholder:font-sans placeholder:tracking-normal font-mono tracking-widest text-center focus:outline-none focus:border-cyan-400" />
             <input id="joinPlayerNameInput" type="text" maxlength="16" placeholder="輸入你的玩家暱稱" class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
             <button id="joinRoomBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-400 hover:brightness-110 text-slate-950 font-extrabold text-sm transition-all flex items-center justify-center gap-1.5">
               <i data-lucide="log-in" class="w-4 h-4"></i> 搜尋並加入房間
@@ -556,18 +556,18 @@
               <label class="block text-xs font-bold text-slate-300 mb-1">房主暱稱</label>
               <input id="apprecHostNameInput" type="text" maxlength="16" value="房主 DJ" class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white" />
             </div>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1">每人聽過扣分</label>
-                <select id="apprecPenaltySelect" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-sm text-white">
+                <select id="apprecPenaltySelect" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
                   <option value="1">扣 1 分</option>
-                  <option value="2" selected>扣 2 分（推薦平衡）</option>
+                  <option value="2" selected>扣 2 分（推薦）</option>
                   <option value="3">扣 3 分</option>
                 </select>
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1">推薦者隱私</label>
-                <select id="apprecAnonSelect" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-sm text-white">
+                <select id="apprecAnonSelect" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
                   <option value="1" selected>匿名（評完揭曉）</option>
                   <option value="0">公開顯示推薦者</option>
                 </select>
@@ -661,7 +661,7 @@
     </section>
 
     <!-- APPREC VIEW 3: LIVE SYNCED PLAYBACK & RATING -->
-    <section id="apprecPlayView" class="hidden space-y-5">
+    <section id="apprecPlayView" class="hidden space-y-5 pb-20">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div id="apprecCurrentThemeLabel" class="text-xs font-bold text-amber-400">主題 1</div>
@@ -760,9 +760,9 @@
   </main>
 
   <!-- FLOATING BOTTOM-RIGHT APPRECIATION CHAT WIDGET -->
-  <div id="apprecFloatingChatWrap" class="hidden">
+  <div id="apprecFloatingChatWrap" class="hidden relative z-[60]">
     <!-- Floating Popover Window -->
-    <div id="apprecChatPopover" class="hidden fixed bottom-20 right-4 sm:right-6 z-40 w-[calc(100vw-2rem)] max-w-[360px] h-[430px] glass-card rounded-2xl p-4 flex flex-col border border-cyan-400/40 shadow-2xl shadow-cyan-500/20">
+    <div id="apprecChatPopover" class="hidden fixed bottom-20 right-4 sm:right-6 z-[60] isolate w-[calc(100vw-2rem)] max-w-[340px] h-[min(360px,52vh)] bg-slate-900/95 backdrop-blur-xl rounded-2xl p-4 flex flex-col border border-cyan-400/50 shadow-2xl shadow-black/70">
       <div class="flex items-center justify-between pb-2.5 border-b border-white/10">
         <span class="text-xs font-extrabold text-cyan-300 flex items-center gap-1.5">
           <i data-lucide="message-circle" class="w-4 h-4"></i> 鑑賞即時聊天室
@@ -788,7 +788,7 @@
     </div>
 
     <!-- Floating Action Button (FAB) -->
-    <button id="apprecChatFab" type="button" class="fixed bottom-5 right-4 sm:right-6 z-40 px-4 py-3 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xl shadow-cyan-500/30 flex items-center gap-2 transition-transform hover:scale-105">
+    <button id="apprecChatFab" type="button" class="fixed bottom-5 right-4 sm:right-6 z-[55] px-4 py-3 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xl shadow-cyan-500/30 flex items-center gap-2 transition-transform hover:scale-105">
       <i data-lucide="message-circle" class="w-4 h-4"></i>
       <span>聊天室</span>
       <span id="apprecChatUnreadBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none">0</span>
@@ -990,6 +990,80 @@
       setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 3200);
     }
 
+    function applyMuteState() {
+      try {
+        const audio = document.getElementById("audioPreviewPlayer");
+        if (audio) audio.muted = !!state.muted;
+      } catch (e) {}
+      try {
+        if (state.ytPlayer) {
+          if (state.muted && typeof state.ytPlayer.mute === "function") state.ytPlayer.mute();
+          else if (!state.muted && typeof state.ytPlayer.unMute === "function") state.ytPlayer.unMute();
+        }
+      } catch (e) {}
+      try {
+        if (typeof apprec !== "undefined" && apprec.ytPlayer) {
+          if (state.muted && typeof apprec.ytPlayer.mute === "function") apprec.ytPlayer.mute();
+          else if (!state.muted && typeof apprec.ytPlayer.unMute === "function") apprec.ytPlayer.unMute();
+        }
+      } catch (e) {}
+      const btn = document.getElementById("toggleMuteBtn");
+      if (btn) {
+        btn.setAttribute("aria-pressed", state.muted ? "true" : "false");
+        btn.title = state.muted ? "目前靜音（點擊開啟音效）" : "切換音效（目前開啟）";
+        btn.className = state.muted
+          ? "p-2 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 transition-colors"
+          : "p-2 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-300 transition-colors";
+        btn.innerHTML = `<i id="muteIcon" data-lucide="${state.muted ? "volume-x" : "volume-2"}" class="w-4 h-4"></i>`;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function sanitizeYtIframe(player, blindfold = true) {
+      try {
+        const iframe = player?.getIframe?.();
+        if (iframe) {
+          iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+          if (blindfold) {
+            iframe.setAttribute("title", "GuessTune 盲聽播放器");
+            iframe.removeAttribute("aria-label");
+          }
+        }
+      } catch (e) {}
+    }
+
+    function clearGuessYtPlayer() {
+      try {
+        if (state.ytPlayer && typeof state.ytPlayer.destroy === "function") {
+          state.ytPlayer.destroy();
+        }
+      } catch (e) {}
+      state.ytPlayer = null;
+      const wrapper = document.getElementById("ytPlayerWrapper");
+      if (wrapper) wrapper.innerHTML = `<div id="ytPlayerMount"></div>`;
+    }
+
+    function resetHostSetupState() {
+      state.sourceMode = "ai";
+      state.ytCustomPool = [];
+      const aiPanel = document.getElementById("aiSourcePanel");
+      const ytPanel = document.getElementById("ytSourcePanel");
+      const tabAiBtn = document.getElementById("tabAiBtn");
+      const tabYtBtn = document.getElementById("tabYtBtn");
+      const apiBox = document.getElementById("ytApiKeyBox");
+      const ytUrlInput = document.getElementById("ytUrlInput");
+      const ytCustomCount = document.getElementById("ytCustomCount");
+      const ytCustomList = document.getElementById("ytCustomList");
+      if (aiPanel) aiPanel.classList.remove("hidden");
+      if (ytPanel) ytPanel.classList.add("hidden");
+      if (tabAiBtn) tabAiBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all flex items-center gap-1.5";
+      if (tabYtBtn) tabYtBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all flex items-center gap-1.5";
+      if (apiBox) apiBox.classList.add("hidden");
+      if (ytUrlInput) ytUrlInput.value = "";
+      if (ytCustomCount) ytCustomCount.textContent = "0";
+      if (ytCustomList) ytCustomList.innerHTML = "";
+    }
+
     function stopAllMedia() {
       clearInterval(state.clipTimerId);
       state.clipTimerId = null;
@@ -1004,8 +1078,13 @@
       try {
         if (state.ytPlayer) {
           if (typeof state.ytPlayer.stopVideo === "function") state.ytPlayer.stopVideo();
-        if (apprec.ytPlayer && typeof apprec.ytPlayer.stopVideo === "function") apprec.ytPlayer.stopVideo();
           else if (typeof state.ytPlayer.pauseVideo === "function") state.ytPlayer.pauseVideo();
+        }
+      } catch (e) {}
+      try {
+        if (typeof apprec !== "undefined" && apprec.ytPlayer) {
+          if (typeof apprec.ytPlayer.stopVideo === "function") apprec.ytPlayer.stopVideo();
+          else if (typeof apprec.ytPlayer.pauseVideo === "function") apprec.ytPlayer.pauseVideo();
         }
       } catch (e) {}
     }
@@ -1013,6 +1092,11 @@
     function switchView(viewId) {
       if (viewId !== "gameView") {
         stopAllMedia();
+      }
+      if (viewId !== "resultsView" && viewId !== "apprecResultView") {
+        try {
+          if (typeof confetti === "function" && typeof confetti.reset === "function") confetti.reset();
+        } catch (e) {}
       }
       ["hubView", "inviteJoinView", "hostLobbyView", "guestWaitingView", "gameView", "resultsView", "apprecHubView", "apprecInviteView", "apprecSubmitView", "apprecPlayView", "apprecResultView"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
@@ -1097,6 +1181,7 @@
 
     function createOnlineRoom() {
       cleanupPeer();
+      resetHostSetupState();
       state.role = "host";
       state.myName = document.getElementById("hostNameInput").value.trim() || "房主 DJ";
       state.roomCode = String(Math.floor(100000 + Math.random() * 900000));
@@ -1114,12 +1199,16 @@
       switchView("hostLobbyView");
       runAiSmartSearch(state.aiKeyword);
 
+      let roomOpenedOnce = false;
       subscribeRelaySSE(
         "host",
         () => {
           state.peer = { connected: true };
           document.getElementById("roomPeerState").textContent = "房號已上線 ✓ 好友可輸入房號加入";
-          showToast(`房間 ${state.roomCode} 已建立！`, "success");
+          if (!roomOpenedOnce) {
+            roomOpenedOnce = true;
+            showToast(`房間 ${state.roomCode} 已建立！`, "success");
+          }
         },
         (msg) => handleHostMessage(null, msg),
         () => {
@@ -1175,7 +1264,7 @@
         const audio = document.getElementById("audioPreviewPlayer");
         if (audio) {
           audio.muted = true;
-          audio.play().then(() => { audio.pause(); audio.muted = false; }).catch(() => { audio.muted = false; });
+          audio.play().then(() => { audio.pause(); audio.muted = !!state.muted; }).catch(() => { audio.muted = !!state.muted; });
         }
       } catch (e) {}
       cleanupPeer();
@@ -1315,33 +1404,39 @@
         state.activePreviewUrl = msg.previewUrl || null;
         const audio = document.getElementById("audioPreviewPlayer");
         audio.pause();
-        if (msg.videoId && window.YT && window.YT.Player) {
+        if (msg.previewUrl) {
+          clearGuessYtPlayer();
+          audio.src = msg.previewUrl;
+          audio.muted = !!state.muted;
+          audio.load();
+          setAudioBadge("遠端音訊已同步 ✓（點播放鍵即可在本機聆聽）", "ok");
+        } else if (msg.videoId && window.YT && window.YT.Player) {
           state.ytEmbedFailed = false;
           if (state.ytPlayer && typeof state.ytPlayer.loadVideoById === "function") {
             state.ytPlayer.loadVideoById({ videoId: msg.videoId, startSeconds: 30 });
             state.ytPlayer.pauseVideo();
+            sanitizeYtIframe(state.ytPlayer, true);
+            applyMuteState();
           } else {
             document.getElementById("ytPlayerWrapper").innerHTML = `<div id="ytPlayerMount"></div>`;
             state.ytPlayer = new YT.Player("ytPlayerMount", {
               width: "100%", height: "100%", videoId: msg.videoId,
               playerVars: { autoplay: 0, controls: 1, rel: 0, start: 30 },
               events: {
-                onReady: (ev) => { try { ev.target.getIframe().setAttribute("referrerpolicy", "strict-origin-when-cross-origin"); } catch (e) {} },
+                onReady: (ev) => { sanitizeYtIframe(ev.target, true); applyMuteState(); },
+                onStateChange: (ev) => { if (state.roundPhase === "guessing") sanitizeYtIframe(ev.target, true); },
                 onError: () => {
-                state.ytEmbedFailed = true;
-                if (!state.activePreviewUrl) {
-                  setAudioBadge("⚠️ 此首 YT 影片禁止外部嵌入且無試聽檔，請點揭曉跳下一題", "warn");
+                  state.ytEmbedFailed = true;
+                  if (!state.activePreviewUrl) {
+                    setAudioBadge("⚠️ 此首 YT 影片禁止外部嵌入且無試聽檔，請點揭曉跳下一題", "warn");
+                  }
                 }
-              }
               }
             });
           }
           setAudioBadge("YouTube 原曲音源已同步 ✓（點播放鍵即可聆聽）", "ok");
-        } else if (msg.previewUrl) {
-          audio.src = msg.previewUrl;
-          audio.load();
-          setAudioBadge("遠端音訊已同步 ✓（點播放鍵即可在本機聆聽）", "ok");
         } else {
+          clearGuessYtPlayer();
           setAudioBadge("等待音訊同步或聆聽房主端播放", "neutral");
         }
         renderChoicesGrid(state.currentChoices);
@@ -1457,32 +1552,115 @@
           showToast("YouTube API 連線失敗，已切換為內建曲庫", "warn");
         }
       }
-      // Split across spaces, punctuation, AND boundaries between CJK, Latin letters, and digits (e.g. "華語2010" -> ["華語", "2010"])
-      const tokens = kw.toLowerCase()
+      // Semantic tokenizer: split spaces, punctuation, script boundaries, and known compound CJK terms (e.g. "華語經典" -> ["華語", "經典"])
+      const SEMANTIC_TERMS = [
+        "周杰倫", "林俊傑", "五月天", "鄧紫棋", "張惠妹", "陳奕迅", "蔡依林", "八三夭", "蕭煌奇", "林宥嘉",
+        "劉若英", "告五人", "理想混蛋", "盧廣仲", "韋禮安", "米津玄師",
+        "華語", "國語", "中文", "經典", "老歌", "懷舊", "抒情", "情歌", "失戀", "搖滾", "派對", "流行",
+        "韓語", "韓文", "女團", "男團", "日語", "日文", "動漫", "熱血", "歐美", "英語", "英文", "西洋",
+        "全部", "隨機"
+      ];
+      const SYNONYM_MAP = {
+        "k-pop": ["kpop", "韓語"],
+        "kpop": ["kpop", "韓語"],
+        "j-pop": ["jpop", "日語"],
+        "jpop": ["jpop", "日語"],
+        "國語": ["華語"],
+        "中文": ["華語"],
+        "韓文": ["韓語", "kpop"],
+        "日文": ["日語", "jpop"],
+        "英文": ["英語", "歐美"],
+        "西洋": ["歐美", "英語"],
+        "老歌": ["經典"],
+        "懷舊": ["經典"],
+        "情歌": ["情歌", "抒情"]
+      };
+      const LANG_GROUP_TOKENS = new Set(["華語", "韓語", "日語", "英語", "歐美", "kpop", "jpop"]);
+
+      let normalizedKw = kw.toLowerCase()
+        .replace(/k[\s-]?pop/gi, " kpop ")
+        .replace(/j[\s-]?pop/gi, " jpop ")
         .replace(/([\u4e00-\u9fff])([a-z0-9])/gi, "$1 $2")
         .replace(/([a-z0-9])([\u4e00-\u9fff])/gi, "$1 $2")
         .replace(/([a-z])([0-9])/gi, "$1 $2")
-        .replace(/([0-9])([a-z])/gi, "$1 $2")
-        .split(/[\s,、&+]+/)
-        .filter(Boolean);
+        .replace(/([0-9])([a-z])/gi, "$1 $2");
 
-      const isWildcard = tokens.some(t => t.includes("全部") || t.includes("隨機") || t === "all");
+      const rawTokens = normalizedKw.split(/[\s,、&+／/]+/).filter(Boolean);
+      const tokens = [];
+      for (const tok of rawTokens) {
+        if (/^[\u4e00-\u9fff]{3,}$/.test(tok) && !SEMANTIC_TERMS.includes(tok)) {
+          let rest = tok;
+          const parts = [];
+          while (rest.length > 0) {
+            const matchedTerm = SEMANTIC_TERMS.find(term => rest.startsWith(term));
+            if (matchedTerm) {
+              parts.push(matchedTerm);
+              rest = rest.slice(matchedTerm.length);
+            } else {
+              break;
+            }
+          }
+          if (parts.length > 0 && rest.length === 0) {
+            tokens.push(...parts);
+          } else if (tok.length === 4) {
+            tokens.push(tok.slice(0, 2), tok.slice(2));
+          } else {
+            tokens.push(tok);
+          }
+        } else {
+          tokens.push(tok);
+        }
+      }
+      const uniqueTokens = [...new Set(tokens)];
+      const isWildcard = uniqueTokens.some(t => t.includes("全部") || t.includes("隨機") || t === "all");
+
+      const expandedTokenGroups = uniqueTokens.map(t => SYNONYM_MAP[t] || [t]);
+      const langGroups = expandedTokenGroups.filter(grp => grp.some(g => LANG_GROUP_TOKENS.has(g)));
 
       let scored = CURATED_SONGS.map(song => {
-        if (isWildcard) return { song, score: 1 + Math.random() };
+        if (isWildcard) return { song, score: 1 + Math.random(), matchedGroups: 1, matchedLang: true };
         let score = 0;
+        let matchedGroups = 0;
+        let matchedLang = langGroups.length === 0;
         const decade = Math.floor((song.year || 2020) / 10) * 10;
         const text = `${song.title} ${song.artist} ${song.lang} ${song.year} ${decade} ${decade}s ${song.tags.join(" ")}`.toLowerCase();
-        tokens.forEach(t => {
-          if (text.includes(t)) score += 5;
-          if (/^\d{4}$/.test(t)) {
-            const yr = parseInt(t, 10);
-            if (song.year === yr) score += 8;
-            else if (Math.floor(song.year / 10) * 10 === Math.floor(yr / 10) * 10) score += 3;
+
+        expandedTokenGroups.forEach(grp => {
+          let groupHit = false;
+          for (const t of grp) {
+            if (text.includes(t)) {
+              score += 5;
+              groupHit = true;
+              break;
+            }
+            if (/^\d{4}$/.test(t)) {
+              const yr = parseInt(t, 10);
+              if (song.year === yr) { score += 8; groupHit = true; break; }
+              else if (Math.floor(song.year / 10) * 10 === Math.floor(yr / 10) * 10) { score += 3; groupHit = true; break; }
+            }
+          }
+          if (groupHit) {
+            matchedGroups++;
+            if (grp.some(g => LANG_GROUP_TOKENS.has(g))) matchedLang = true;
           }
         });
-        return { song, score };
+        if (matchedGroups === expandedTokenGroups.length && expandedTokenGroups.length > 1) {
+          score += 10;
+        }
+        return { song, score, matchedGroups, matchedLang };
       }).filter(x => x.score > 0);
+
+      if (!isWildcard && scored.length > 0) {
+        if (langGroups.length > 0 && scored.some(x => x.matchedLang)) {
+          scored = scored.filter(x => x.matchedLang);
+        }
+        if (expandedTokenGroups.length > 1 && langGroups.length > 0) {
+          const strictAll = scored.filter(x => x.matchedGroups === expandedTokenGroups.length);
+          if (strictAll.length >= 3) {
+            scored = strictAll;
+          }
+        }
+      }
 
       scored.sort((a, b) => b.score - a.score);
       const matched = scored.map(x => x.song);
@@ -1493,7 +1671,7 @@
 
       document.getElementById("aiReasoningText").textContent = isWildcard
         ? `AI 全曲風隨機配題（共 ${CURATED_SONGS.length} 首曲庫）`
-        : `AI 語意拆解「${tokens.join(" + ")}」配對完成`;
+        : `AI 語意拆解「${uniqueTokens.join(" + ")}」配對完成`;
       document.getElementById("aiMatchedBadge").textContent = `可用 ${available.length} 首`;
       document.getElementById("aiFilteredBadge").textContent = `今日已過濾 ${state.aiFilteredOutCount} 首`;
       document.getElementById("startGameBtn").disabled = available.length === 0 && state.sourceMode === "ai";
@@ -1580,12 +1758,13 @@
 
     async function addVideoIdToCustomPool(vid, playedIds) {
       if (playedIds.has(vid) || state.ytCustomPool.some(s => s.videoId === vid)) return false;
-      let title = `YouTube 歌曲 (${vid})`, artist = "YouTube";
+      let rawTitle = `YouTube 歌曲 (${vid})`, rawArtist = "YouTube";
       try {
         const r = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent("https://www.youtube.com/watch?v=" + vid)}&format=json`);
-        if (r.ok) { const d = await r.json(); title = d.title || title; artist = d.author_name || artist; }
+        if (r.ok) { const d = await r.json(); rawTitle = d.title || rawTitle; rawArtist = d.author_name || rawArtist; }
       } catch (e) {}
-      state.ytCustomPool.push({ videoId: vid, title, artist, year: 2026, lang: "YouTube", tags: ["YouTube"], durationSec: 200 });
+      const meta = formatYouTubeTrackMeta(rawTitle, rawArtist, vid);
+      state.ytCustomPool.push({ videoId: vid, title: meta.title, artist: meta.artist, year: 2026, lang: meta.lang, tags: ["YouTube"], durationSec: 200 });
       return true;
     }
 
@@ -1605,7 +1784,8 @@
           if (apiItems && apiItems.length > 0) {
             const fresh = apiItems.filter(it => !playedIds.has(it.videoId) && !state.ytCustomPool.some(s => s.videoId === it.videoId));
             fresh.forEach(it => {
-              state.ytCustomPool.push({ videoId: it.videoId, title: it.title, artist: it.artist, year: 2026, lang: "YouTube", tags: ["YouTube"], durationSec: 200 });
+              const meta = formatYouTubeTrackMeta(it.title, it.artist, it.videoId);
+              state.ytCustomPool.push({ videoId: it.videoId, title: meta.title, artist: meta.artist, year: 2026, lang: meta.lang, tags: ["YouTube"], durationSec: 200 });
             });
             added += fresh.length;
             continue;
@@ -1663,7 +1843,11 @@
       // Extract quoted/bracketed song title if present (e.g. 'Rich Man', "Chk Chk Boom", 【江南】)
       const quoted = t.match(/['"「『《【]([^'"」』》】]{2,40})['"」』》】]/);
       let cleanTitle = quoted ? quoted[1] : t;
+      if (!quoted && t.includes(" - ")) {
+        cleanTitle = t.split(" - ").slice(1).join(" - ");
+      }
       cleanTitle = cleanTitle
+        .replace(/\s*\/\s*(THE FIRST TAKE|OFFICIAL.*|MV|M\/V).*$/i, "")
         .replace(/\b(official|music\s*video|m\/v|mv|lyric\s*video|audio|live|ver\.?|performance|teaser|hd|4k)\b/gi, " ")
         .replace(/(官方完整版|完整版|官方版|歌詞版|現場版)/g, " ")
         .replace(/\(.*?\)|\[.*?\]/g, " ")
@@ -1677,11 +1861,33 @@
         cleanArtist = t.slice(0, t.indexOf(quoted[0])).replace(/\(.*?\)/g, "").trim();
       } else {
         const ch = String(channelName || "").replace(/VEVO|Official|Topic|- 精選/gi, "").trim();
-        if (!/^(SMTOWN|HYBE LABELS|JYP Entertainment|YG ENTERTAINMENT|相信音樂|太合音樂|YouTube)/i.test(ch)) {
+        if (!/^(SMTOWN|HYBE LABELS|JYP Entertainment|YG ENTERTAINMENT|相信音樂|太合音樂|THE FIRST TAKE|YouTube)/i.test(ch)) {
           cleanArtist = ch;
         }
       }
       return { cleanTitle: cleanTitle || t, cleanArtist };
+    }
+
+    function inferTrackLang(title, artist, videoId) {
+      const curated = CURATED_SONGS.find(s => s.videoId === videoId);
+      if (curated) return curated.lang;
+      const text = `${title || ""} ${artist || ""}`;
+      if (/[\uAC00-\uD7AF]/.test(text)) return "韓語";
+      if (/[\u3040-\u30FF]/.test(text)) return "日語";
+      if (/[\u4E00-\u9FFF]/.test(text)) return "華語";
+      return "英語";
+    }
+
+    function formatYouTubeTrackMeta(rawTitle, channelName, videoId) {
+      const curated = CURATED_SONGS.find(s => s.videoId === videoId);
+      if (curated) {
+        return { title: curated.title, artist: curated.artist, lang: curated.lang };
+      }
+      const { cleanTitle, cleanArtist } = parseYouTubeMusicTitle(rawTitle, channelName);
+      const fallbackArtist = String(channelName || "YouTube").replace(/\s*-\s*Topic$/i, "").trim() || "YouTube";
+      const title = cleanTitle || rawTitle || `YouTube 歌曲 (${videoId})`;
+      const artist = cleanArtist || fallbackArtist;
+      return { title, artist, lang: inferTrackLang(title, artist, videoId) };
     }
 
     function isTitleMatch(trackName, expectedTitle) {
@@ -1752,22 +1958,20 @@
       if (url && state.gameQueue[state.currentIndex]?.videoId === song.videoId) {
         state.activePreviewUrl = url;
         audio.src = url;
+        audio.muted = !!state.muted;
         audio.load();
         if (state.role === "host") {
           broadcastToGuests({ type: "AUDIO_SYNC", roundIndex: state.currentIndex, previewUrl: url });
         }
       }
 
-      if (state.gameQueue[state.currentIndex]?.videoId === song.videoId) {
-        if (state.preferNoAdAudio && state.activePreviewUrl) {
-          setAudioBadge("🚫 已轉為 iTunes 無廣告試聽 ✓（0 廣告秒播）", "ok");
-        } else if (window.YT && window.YT.Player && !state.ytEmbedFailed) {
-          setAudioBadge("YouTube 原曲音源就緒 ✓（未找到試聽，可能有廣告）", "neutral");
-        } else if (state.activePreviewUrl) {
-          setAudioBadge("🚫 已轉為 iTunes 無廣告試聽 ✓", "ok");
-        } else {
-          setAudioBadge("正在載入 YouTube 音源...", "neutral");
-        }
+      if (state.gameQueue[state.currentIndex]?.videoId !== song.videoId) return;
+
+      if (state.preferNoAdAudio && state.activePreviewUrl) {
+        // Clear any previous YouTube iframe so stale video IDs or iframe titles cannot leak during blindfold
+        clearGuessYtPlayer();
+        setAudioBadge("🚫 已轉為 iTunes 無廣告試聽 ✓（0 廣告秒播）", "ok");
+        return;
       }
 
       if (window.YT && window.YT.Player) {
@@ -1775,6 +1979,8 @@
         if (state.ytPlayer && typeof state.ytPlayer.loadVideoById === "function") {
           state.ytPlayer.loadVideoById({ videoId: song.videoId, startSeconds: 30 });
           state.ytPlayer.pauseVideo();
+          sanitizeYtIframe(state.ytPlayer, true);
+          applyMuteState();
         } else {
           document.getElementById("ytPlayerWrapper").innerHTML = `<div id="ytPlayerMount"></div>`;
           state.ytPlayer = new YT.Player("ytPlayerMount", {
@@ -1782,7 +1988,11 @@
             playerVars: { autoplay: 0, controls: 1, rel: 0, start: 30 },
             events: {
               onReady: (ev) => {
-                try { ev.target.getIframe().setAttribute("referrerpolicy", "strict-origin-when-cross-origin"); } catch (e) {}
+                sanitizeYtIframe(ev.target, true);
+                applyMuteState();
+              },
+              onStateChange: (ev) => {
+                if (state.roundPhase === "guessing") sanitizeYtIframe(ev.target, true);
               },
               onError: () => {
                 state.ytEmbedFailed = true;
@@ -1793,6 +2003,12 @@
             }
           });
         }
+        setAudioBadge("YouTube 原曲音源就緒 ✓（未找到試聽，可能有廣告）", "neutral");
+      } else if (state.activePreviewUrl) {
+        clearGuessYtPlayer();
+        setAudioBadge("🚫 已轉為 iTunes 無廣告試聽 ✓", "ok");
+      } else {
+        setAudioBadge("正在載入 YouTube 音源...", "neutral");
       }
     }
 
@@ -1811,7 +2027,7 @@
       try {
         const audio = document.getElementById("audioPreviewPlayer");
         audio.muted = true;
-        audio.play().then(() => { audio.pause(); audio.muted = false; }).catch(() => { audio.muted = false; });
+        audio.play().then(() => { audio.pause(); audio.muted = !!state.muted; }).catch(() => { audio.muted = !!state.muted; });
       } catch (e) {}
 
       if (state.role === "party" && state.roomPlayers.length === 0) {
@@ -1834,8 +2050,10 @@
               const r = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent("https://www.youtube.com/watch?v=" + s.videoId)}&format=json`);
               if (r.ok) {
                 const d = await r.json();
-                if (d.title) s.title = d.title;
-                if (d.author_name) s.artist = d.author_name;
+                const meta = formatYouTubeTrackMeta(d.title || s.title, d.author_name || s.artist, s.videoId);
+                s.title = meta.title;
+                s.artist = meta.artist;
+                s.lang = meta.lang;
               }
             } catch (e) {}
             s._needsOembed = false;
@@ -1865,8 +2083,10 @@
             const r = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent("https://www.youtube.com/watch?v=" + s.videoId)}&format=json`);
             if (r.ok) {
               const d = await r.json();
-              if (d.title) s.title = d.title;
-              if (d.author_name) s.artist = d.author_name;
+              const meta = formatYouTubeTrackMeta(d.title || s.title, d.author_name || s.artist, s.videoId);
+              s.title = meta.title;
+              s.artist = meta.artist;
+              s.lang = meta.lang;
             }
           } catch (e) {}
           s._needsOembed = false;
@@ -1888,10 +2108,23 @@
       state.roomPlayers.forEach(p => { p.answeredThisRound = false; });
 
       const song = state.gameQueue[idx];
-      const allCand = [...state.gameQueue, ...CURATED_SONGS].filter(s => s.videoId !== song.videoId && !s._needsOembed);
-      const sameLang = allCand.filter(s => s.lang === song.lang).sort(() => Math.random() - 0.5);
-      const otherLang = allCand.filter(s => s.lang !== song.lang).sort(() => Math.random() - 0.5);
-      const distractors = [...sameLang, ...otherLang].slice(0, 3);
+      const seenCand = new Set([song.videoId]);
+      const allCand = [];
+      for (const s of [...state.gameQueue, ...CURATED_SONGS]) {
+        if (!s || !s.videoId || s._needsOembed || seenCand.has(s.videoId)) continue;
+        seenCand.add(s.videoId);
+        allCand.push(s);
+      }
+      const prevPlayedVids = new Set(state.gameQueue.slice(0, idx).map(s => s.videoId));
+      const freshCand = allCand.filter(s => !prevPlayedVids.has(s.videoId));
+      const fallbackCand = allCand.filter(s => prevPlayedVids.has(s.videoId));
+      const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+      const distractors = [
+        ...shuffle(freshCand.filter(s => s.lang === song.lang)),
+        ...shuffle(freshCand.filter(s => s.lang !== song.lang)),
+        ...shuffle(fallbackCand.filter(s => s.lang === song.lang)),
+        ...shuffle(fallbackCand.filter(s => s.lang !== song.lang))
+      ].slice(0, 3);
       const choices = [song, ...distractors].sort(() => Math.random() - 0.5).map(s => ({ videoId: s.videoId, title: s.title, artist: s.artist }));
       state.currentChoices = choices;
 
@@ -1907,6 +2140,7 @@
       document.getElementById("extendClipBtn").classList.remove("hidden");
       const revealEarlyBtn = document.getElementById("hostRevealEarlyBtn");
       revealEarlyBtn.classList.remove("hidden");
+      revealEarlyBtn.disabled = false;
       revealEarlyBtn.textContent = state.role === "solo" ? "不知道／跳過看答案" : "房主揭曉答案";
       updateAnsweredProgressUI();
       document.getElementById("nextRoundBtn").classList.remove("hidden");
@@ -1959,6 +2193,7 @@
     function submitChoice(choiceVid, btn) {
       if (state.roundPhase !== "guessing") return;
       document.querySelectorAll(".choice-btn").forEach(b => { b.disabled = true; });
+      btn.dataset.selected = "1";
       btn.classList.add("border-cyan-400", "bg-cyan-500/20");
 
       const elapsedMs = Date.now() - state.roundStartTime;
@@ -1994,13 +2229,17 @@
       document.querySelectorAll(".choice-btn").forEach(b => {
         b.disabled = true;
         if (b.dataset.vid === correctVid) {
-          b.classList.remove("border-white/15", "border-cyan-400", "bg-cyan-500/20");
+          b.classList.remove("border-white/15", "border-cyan-400", "bg-cyan-500/20", "border-rose-500", "bg-rose-500/20");
           b.classList.add("border-emerald-400", "bg-emerald-500/20");
+        } else if (b.dataset.selected === "1") {
+          b.classList.remove("border-white/15", "border-cyan-400", "bg-cyan-500/20");
+          b.classList.add("border-rose-500", "bg-rose-500/20");
         }
       });
     }
 
     function revealHostRound() {
+      if (state.roundPhase === "revealed") return;
       stopAllMedia();
       state.roundPhase = "revealed";
 
@@ -2008,6 +2247,11 @@
       markSongPlayedToday(song);
 
       document.getElementById("blindfoldOverlay").classList.add("hidden");
+      const revealEarlyBtn = document.getElementById("hostRevealEarlyBtn");
+      if (revealEarlyBtn) {
+        revealEarlyBtn.classList.add("hidden");
+        revealEarlyBtn.disabled = true;
+      }
       document.getElementById("answerRevealCard").classList.remove("hidden");
       document.getElementById("revealThumb").src = `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg`;
       document.getElementById("revealTitle").textContent = song.title;
@@ -2018,6 +2262,21 @@
 
       highlightCorrectChoice(song.videoId);
       renderLiveScoreStrip();
+
+      // Load YouTube player cleanly after reveal if it was deferred during zero-ad blindfold
+      if (!state.ytPlayer && window.YT && window.YT.Player && song?.videoId) {
+        document.getElementById("ytPlayerWrapper").innerHTML = `<div id="ytPlayerMount"></div>`;
+        state.ytPlayer = new YT.Player("ytPlayerMount", {
+          width: "100%", height: "100%", videoId: song.videoId,
+          playerVars: { autoplay: 0, controls: 1, rel: 0, start: 30 },
+          events: {
+            onReady: (ev) => {
+              sanitizeYtIframe(ev.target, false);
+              applyMuteState();
+            }
+          }
+        });
+      }
 
       if (state.role === "party") {
         document.getElementById("partyRevealEarlyBtn").classList.add("hidden");
@@ -2095,6 +2354,13 @@
 
 
 
+      document.getElementById("toggleMuteBtn").addEventListener("click", () => {
+        state.muted = !state.muted;
+        applyMuteState();
+        showToast(state.muted ? "已靜音" : "已開啟音效", "info");
+      });
+      applyMuteState();
+
       // Load YouTube IFrame API
       const tag = document.createElement("script");
       tag.src = "https://www.youtube.com/iframe_api";
@@ -2127,6 +2393,7 @@
 
 
       document.getElementById("startPartyDirectBtn").addEventListener("click", () => {
+        resetHostSetupState();
         state.role = "party";
         state.roomPlayers = [
           { id: "p1", name: "玩家 1", score: 0, answeredThisRound: false },
@@ -2186,6 +2453,7 @@
       document.getElementById("localBackToHubBtn").addEventListener("click", () => switchView("hubView"));
 
       document.getElementById("startSoloDirectBtn").addEventListener("click", () => {
+        resetHostSetupState();
         state.role = "solo";
         document.getElementById("roomBannerCard").classList.add("hidden");
         document.getElementById("localModeBanner").classList.remove("hidden");
@@ -2286,11 +2554,13 @@
         if (state.clipSecondsLeft <= 0) state.clipSecondsLeft = state.clipLength;
         state.isPlaying = true;
         if (state.preferNoAdAudio && state.activePreviewUrl && audio) {
+          audio.muted = !!state.muted;
           audio.currentTime = 0;
           audio.play().catch(() => showToast("請點一下播放鍵以啟動本機音訊", "warn"));
         } else if (!state.ytEmbedFailed && state.ytPlayer?.playVideo) {
-          try { state.ytPlayer.playVideo(); } catch (e) {}
+          try { applyMuteState(); state.ytPlayer.playVideo(); } catch (e) {}
         } else if (state.activePreviewUrl && audio) {
+          audio.muted = !!state.muted;
           audio.currentTime = 0;
           audio.play().catch(() => showToast("請點一下播放鍵以啟動本機音訊", "warn"));
         } else {
@@ -2495,9 +2765,13 @@
       renderApprecPlayersProgress();
       switchView("apprecSubmitView");
 
+      let apprecOpenedOnce = false;
       apprecSubscribe("host", () => {
         document.getElementById("apprecRoomStatus").textContent = "房間已上線 ✓";
-        showToast(`鑑賞房間 ${apprec.roomCode} 已開啟！`, "success");
+        if (!apprecOpenedOnce) {
+          apprecOpenedOnce = true;
+          showToast(`鑑賞房間 ${apprec.roomCode} 已開啟！`, "success");
+        }
       }, (msg) => {
         if (msg.type === "AP_JOIN") {
           if (!apprec.players.some(p => p.id === msg.playerId)) {
@@ -2636,7 +2910,8 @@
           ownerName: pname,
           videoId: item.videoId,
           title: item.title,
-          ratings: {}
+          ratings: {},
+          revealed: false
         });
       }
       const p = apprec.players.find(x => x.id === pid);
@@ -2702,6 +2977,11 @@
       document.getElementById("apprecSongTitleText").textContent = track.title;
       document.getElementById("apprecRecommenderText").textContent = apprec.anonymous ? "推薦者：匿名隱藏中（評分完揭曉）" : `推薦者：${track.ownerName}`;
       document.getElementById("apprecHostPlayBar").classList.toggle("hidden", apprec.role !== "host");
+      const apprecRevealBtn = document.getElementById("apprecRevealTrackBtn");
+      if (apprecRevealBtn) {
+        apprecRevealBtn.disabled = false;
+        apprecRevealBtn.classList.remove("hidden");
+      }
       document.getElementById("apprecMyRatingCard").classList.remove("hidden");
       document.getElementById("apprecTrackRevealCard").classList.add("hidden");
       document.getElementById("apprecSubmitRatingBtn").disabled = false;
@@ -2726,7 +3006,7 @@
           apprec.ytPlayer = new YT.Player("apprecYtMount", {
             width: "100%", height: "100%", videoId: track.videoId,
             playerVars: { autoplay: 0, controls: 1, rel: 0 },
-            events: { onReady: (ev) => { try { ev.target.getIframe().setAttribute("referrerpolicy", "strict-origin-when-cross-origin"); } catch (e) {} } }
+            events: { onReady: (ev) => { sanitizeYtIframe(ev.target, false); applyMuteState(); } }
           });
         }
       }
@@ -2746,9 +3026,10 @@
     }
 
     function revealCurrentApprecTrack() {
-      apprec.phase = "revealed";
       const track = apprec.tracks[apprec.currentTrackIdx];
-      if (!track) return;
+      if (!track || apprec.phase === "revealed" || track.revealed) return;
+      apprec.phase = "revealed";
+      track.revealed = true;
       const ratingsList = Object.entries(track.ratings);
       const rawSum = ratingsList.reduce((acc, [_, r]) => acc + (r.score || 0), 0);
       const heardCount = ratingsList.filter(([_, r]) => r.heard).length;
@@ -2766,6 +3047,12 @@
 
     function showApprecTrackReveal(track) {
       apprec.phase = "revealed";
+      const apprecRevealBtn = document.getElementById("apprecRevealTrackBtn");
+      if (apprecRevealBtn) {
+        apprecRevealBtn.disabled = true;
+        apprecRevealBtn.classList.add("hidden");
+      }
+      document.getElementById("apprecRecommenderText").textContent = `推薦者：${track.ownerName}`;
       document.getElementById("apprecMyRatingCard").classList.add("hidden");
       document.getElementById("apprecTrackRevealCard").classList.remove("hidden");
       document.getElementById("apprecRevealOwner").textContent = `推薦者：${track.ownerName}`;
@@ -3108,6 +3395,12 @@
 
       document.getElementById("apprecCloseChatBtn").addEventListener("click", () => {
         document.getElementById("apprecChatPopover").classList.add("hidden");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const pop = document.getElementById("apprecChatPopover");
+          if (pop && !pop.classList.contains("hidden")) pop.classList.add("hidden");
+        }
       });
 
       function sendApprecChatMessage(rawText) {
