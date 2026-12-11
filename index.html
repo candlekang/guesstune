@@ -75,54 +75,55 @@
   <div class="w-full bg-slate-900/95 border-b border-white/10 text-[11px] text-slate-300 px-4 py-1.5">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-11 10:45</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Build 2026-12-11 11:12</span>
       </div>
       <span class="text-slate-500 font-mono hidden sm:inline">candlekang/guesstune</span>
     </div>
   </div>
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#070B14]/90 backdrop-blur-md">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <button id="logoBtn" class="flex items-center gap-2.5 text-left group focus:outline-none">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-          <i data-lucide="radio" class="w-5 h-5 text-slate-950"></i>
-        </div>
-        <div>
-          <div class="font-extrabold text-base sm:text-lg tracking-tight leading-none flex items-center gap-2">
-            GuessTune <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">ONLINE</span>
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#070B14]/95 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 sm:gap-3">
+      <div class="flex items-center justify-between gap-2 w-full sm:w-auto sm:contents">
+        <button id="logoBtn" type="button" class="flex items-center gap-2 text-left group focus:outline-none shrink-0 sm:order-1">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+            <i data-lucide="radio" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-950"></i>
           </div>
-          <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">線上開房 · 搜房號加入 · AI 智能選題 · 同日不重複</p>
-        </div>
-      </button>
+          <div>
+            <div class="font-extrabold text-sm sm:text-lg tracking-tight leading-none flex items-center gap-1.5 sm:gap-2">
+              GuessTune <span class="text-[10px] sm:text-xs font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">ONLINE</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">線上開房 · 搜房號加入 · AI 智能選題 · 同日不重複</p>
+          </div>
+        </button>
 
-      <!-- Top Game Switcher -->
-      <div class="inline-flex rounded-xl bg-slate-900/90 p-1 border border-white/10">
-        <button id="navGuessBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all">🎵 猜歌模式</button>
-        <button id="navApprecBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all">🏆 歌曲鑑賞大賽</button>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 sm:order-3">
+          <button id="openHistoryBtn" type="button" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-medium bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-200 transition-colors">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span id="headerDateLabel" class="hidden sm:inline">2026-12-03</span>
+            <span class="text-slate-400 hidden sm:inline">·</span>
+            <span class="whitespace-nowrap">已玩 <strong id="headerPlayedCount" class="text-emerald-300">0</strong> 首</span>
+          </button>
+          <button id="toggleMuteBtn" type="button" aria-pressed="false" class="p-2 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-300 transition-colors" title="切換音效（目前開啟）">
+            <i id="muteIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+          <button id="globalRefreshBtn" type="button" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-slate-200 transition-colors" title="重新整理網頁">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-cyan-300"></i>
+            <span class="hidden sm:inline">重整</span>
+          </button>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <button id="openHistoryBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-200 transition-colors">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="headerDateLabel">2026-12-03</span>
-          <span class="text-slate-400">·</span>
-          <span>今日已玩 <strong id="headerPlayedCount" class="text-emerald-300">0</strong> 首</span>
-        </button>
-        <button id="toggleMuteBtn" type="button" aria-pressed="false" class="p-2 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-300 transition-colors" title="切換音效（目前開啟）">
-          <i id="muteIcon" data-lucide="volume-2" class="w-4 h-4"></i>
-        </button>
-        <button id="globalRefreshBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-slate-200 transition-colors" title="重新整理網頁">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-cyan-300"></i>
-          <span class="hidden sm:inline">重整</span>
-        </button>
-
+      <!-- Top Game Switcher (Full-width high-touch bar on mobile) -->
+      <div class="grid grid-cols-2 sm:inline-flex w-full sm:w-auto rounded-xl bg-slate-900/95 p-1 border border-white/15 gap-1 sm:order-2">
+        <button id="navGuessBtn" type="button" class="min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 transition-all text-center">🎵 猜歌模式</button>
+        <button id="navApprecBtn" type="button" class="min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition-all text-center">🏆 歌曲鑑賞大賽</button>
       </div>
     </div>
   </header>
 
   <!-- Toast Container -->
-  <div id="toastContainer" class="fixed top-20 right-4 z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-2 right-2 sm:top-20 sm:right-4 z-[70] flex flex-col gap-2 max-w-[calc(100vw-1rem)] sm:max-w-sm pointer-events-none"></div>
 
   <!-- Main -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
@@ -440,21 +441,21 @@
 
       <!-- Audio / YouTube Player Card (Host & Solo play audio; Guest sees synced status or optional audio) -->
       <div class="glass-card rounded-2xl overflow-hidden relative">
-        <div class="relative w-full aspect-video max-h-[280px] bg-slate-950 flex items-center justify-center overflow-hidden">
+        <div class="relative w-full min-h-[272px] sm:min-h-[280px] sm:aspect-video sm:max-h-[320px] bg-slate-950 flex items-center justify-center overflow-hidden">
           <audio id="audioPreviewPlayer" playsinline preload="auto" class="hidden"></audio>
-          <div id="ytPlayerWrapper" class="w-full h-full"><div id="ytPlayerMount"></div></div>
+          <div id="ytPlayerWrapper" class="w-full h-full min-h-[272px] sm:min-h-0"><div id="ytPlayerMount"></div></div>
 
           <!-- Spoiler-free Ad-Skip Shield (hides YouTube top title bar while exposing bottom-right Skip Ad button) -->
-          <div id="ytAdPeekShield" class="hidden absolute inset-x-0 top-0 h-[84px] z-20 bg-[#070B14] border-b border-amber-400/50 px-4 flex items-center justify-between gap-2 shadow-2xl">
-            <div class="text-left">
-              <div class="text-xs font-extrabold text-amber-300">🙈 歌名已遮蔽（廣告略過模式）</div>
-              <div class="text-[11px] text-slate-300">請點下方 YouTube 右下角「略過廣告」，結束後會自動蓋回盲聽</div>
+          <div id="ytAdPeekShield" class="hidden absolute inset-x-0 top-0 h-[84px] z-20 bg-[#070B14] border-b border-amber-400/50 px-3 sm:px-4 flex items-center justify-between gap-2 shadow-2xl">
+            <div class="text-left min-w-0">
+              <div class="text-xs font-extrabold text-amber-300 truncate">🙈 歌名已遮蔽（廣告略過模式）</div>
+              <div class="text-[11px] text-slate-300 leading-tight">點下方右下角「略過廣告」，結束會自動蓋回</div>
             </div>
-            <button id="restoreBlindfoldBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs shrink-0">恢復盲聽遮罩</button>
+            <button id="restoreBlindfoldBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs shrink-0">恢復遮罩</button>
           </div>
 
-          <div id="blindfoldOverlay" class="yt-blindfold absolute inset-0 z-10 flex flex-col items-center justify-center p-4 text-center">
-            <div id="eqVisualizer" class="eq-paused flex items-end justify-center gap-1.5 h-10 mb-2.5">
+          <div id="blindfoldOverlay" class="yt-blindfold absolute inset-0 z-10 flex flex-col items-center justify-center px-3.5 py-4 sm:p-5 text-center">
+            <div id="eqVisualizer" class="eq-paused shrink-0 flex items-end justify-center gap-1.5 h-8 sm:h-10 mb-2">
               <div class="eq-bar w-2 bg-emerald-400 rounded-full"></div>
               <div class="eq-bar w-2 bg-teal-400 rounded-full"></div>
               <div class="eq-bar w-2 bg-cyan-400 rounded-full"></div>
@@ -463,28 +464,28 @@
               <div class="eq-bar w-2 bg-teal-400 rounded-full"></div>
               <div class="eq-bar w-2 bg-emerald-400 rounded-full"></div>
             </div>
-            <div class="text-lg font-extrabold text-white mb-1" id="playerStatusText">準備播放片段</div>
-            <div id="audioEngineBadge" class="mb-2.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-800/90 border border-white/10 text-slate-300">音訊準備中...</div>
+            <div class="text-base sm:text-lg font-extrabold text-white mb-1 shrink-0" id="playerStatusText">準備播放片段</div>
+            <div id="audioEngineBadge" class="mb-3 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-800/90 border border-white/10 text-slate-300 max-w-full leading-snug shrink-0">音訊準備中...</div>
 
             <!-- Live YouTube Ad Alert Bar -->
-            <div id="ytAdAlertBar" class="hidden mb-2.5 px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 flex flex-wrap items-center justify-center gap-2 text-xs">
+            <div id="ytAdAlertBar" class="hidden mb-2.5 px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 flex flex-wrap items-center justify-center gap-2 text-xs shrink-0">
               <span class="font-extrabold text-amber-200">📢 偵測到 YouTube 廣告（倒數已自動暫停）</span>
-              <button id="toggleAdPeekBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px]">👆 不爆雷略過廣告</button>
-              <button id="skipAdSongBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-200 font-bold text-[11px]">⏭️ 跳過廣告曲</button>
+              <button id="toggleAdPeekBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px]">👆 不爆雷略過廣告</button>
+              <button id="skipAdSongBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-200 font-bold text-[11px]">⏭️ 跳過廣告曲</button>
             </div>
 
-            <div id="hostPlayControls" class="flex flex-wrap items-center justify-center gap-2">
-              <button id="playClipBtn" class="px-5 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm flex items-center gap-2 shadow-lg">
-                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            <div id="hostPlayControls" class="w-full max-w-xs sm:max-w-none flex flex-wrap items-center justify-center gap-2 shrink-0">
+              <button id="playClipBtn" type="button" class="px-4 sm:px-5 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg whitespace-nowrap">
+                <i data-lucide="play" class="w-4 h-4 fill-current shrink-0"></i>
                 <span id="playClipLabel">播放片段 (<span id="clipSecondsLeft">15</span>s)</span>
               </button>
-              <button id="extendClipBtn" class="px-4 py-2.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-colors">
-                <i data-lucide="plus-circle" class="w-4 h-4 text-cyan-400"></i> 多聽 5 秒
+              <button id="extendClipBtn" type="button" class="px-3.5 sm:px-4 py-2.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-cyan-400 shrink-0"></i> 多聽 5 秒
               </button>
             </div>
 
             <!-- Manual helper shown only when playing via YouTube iframe -->
-            <div id="ytFallbackAdHelper" class="hidden mt-2 flex flex-wrap items-center justify-center gap-2">
+            <div id="ytFallbackAdHelper" class="hidden mt-2.5 flex flex-wrap items-center justify-center gap-2 shrink-0">
               <button id="manualAdPeekBtn" type="button" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline">📢 正在播廣告？點此不爆雷按略過</button>
               <span class="text-slate-600 text-[11px]">·</span>
               <button id="manualSkipAdSongBtn" type="button" class="text-[11px] font-bold text-slate-400 hover:text-white underline">跳過這首</button>
@@ -3138,7 +3139,8 @@
       let lastTouchEnd = 0;
       document.addEventListener("touchend", (e) => {
         const now = Date.now();
-        if (now - lastTouchEnd <= 300 && !["INPUT", "TEXTAREA", "SELECT"].includes(e.target?.tagName)) {
+        const interactive = e.target?.closest?.("button, a, label, input, textarea, select");
+        if (now - lastTouchEnd <= 300 && !interactive) {
           e.preventDefault();
         }
         lastTouchEnd = now;
@@ -3646,7 +3648,7 @@
       box.innerHTML = apprecThemeDrafts.map((val, idx) => `
         <div class="flex items-center gap-1.5">
           <span class="text-xs font-mono text-amber-300 w-5 text-right shrink-0">${idx + 1}.</span>
-          <input type="text" value="${escapeHtml(val)}" placeholder="輸入主題..." class="apprec-theme-input flex-1 bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+          <input type="text" value="${escapeHtml(val)}" placeholder="輸入主題..." class="apprec-theme-input flex-1 min-w-0 bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
           <button type="button" class="apprec-rand-one px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-white/10 text-xs text-amber-300 shrink-0" data-idx="${idx}" title="隨機換一個主題">🎲</button>
           ${apprecThemeDrafts.length > 1 ? `<button type="button" class="apprec-del-theme px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-white/10 text-xs text-slate-400 hover:text-rose-300 shrink-0" data-idx="${idx}" title="刪除此主題">×</button>` : ""}
         </div>
@@ -3761,23 +3763,26 @@
 
     // Wire Appreciation Events
     window.addEventListener("DOMContentLoaded", () => {
+      const NAV_BASE = "min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-extrabold transition-all text-center";
       document.getElementById("navGuessBtn").addEventListener("click", () => {
         apprecCleanup();
-        document.getElementById("navGuessBtn").className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all";
-        document.getElementById("navApprecBtn").className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all";
+        document.getElementById("navGuessBtn").className = `${NAV_BASE} bg-emerald-500 text-slate-950`;
+        document.getElementById("navApprecBtn").className = `${NAV_BASE} text-slate-300 hover:text-white`;
         switchView("hubView");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
       document.getElementById("navApprecBtn").addEventListener("click", () => {
         cleanupPeer();
-        document.getElementById("navApprecBtn").className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition-all";
-        document.getElementById("navGuessBtn").className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all";
+        document.getElementById("navApprecBtn").className = `${NAV_BASE} bg-amber-400 text-slate-950`;
+        document.getElementById("navGuessBtn").className = `${NAV_BASE} text-slate-300 hover:text-white`;
         switchView("apprecHubView");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
       const apParam = new URLSearchParams(window.location.search).get("apprec");
       if (apParam && /^\d{6}$/.test(apParam)) {
-        document.getElementById("navApprecBtn").className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition-all";
-        document.getElementById("navGuessBtn").className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all";
+        document.getElementById("navApprecBtn").className = `${NAV_BASE} bg-amber-400 text-slate-950`;
+        document.getElementById("navGuessBtn").className = `${NAV_BASE} text-slate-300 hover:text-white`;
         document.getElementById("apprecJoinCodeInput").value = apParam;
         document.getElementById("apprecInviteCodeText").textContent = apParam;
         switchView("apprecInviteView");
